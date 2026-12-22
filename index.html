@@ -1,27 +1,3 @@
-Đã bỏ 2 dòng chữ **„Thống kê chuyên cần toàn Khu liên hợp nông nghiệp Snuol”** và **„Tổng hợp số liệu chuyên cần theo từng lớp và Giáo viên”** ở khối đầu thẻ **Thống kê chung** (`#tab-overview`), giữ lại bộ lọc ngày và nút **Xuất CSV thống kê**.
-
-### Cách sửa nhanh (2 chỗ trong `index.html`)
-
-1. Trong `<section id="tab-overview">`, xóa khối `<div>` chứa `overviewHeading` và `overviewSub` (hoặc thay bằng):
-```html
-<div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-end gap-2 shadow-sm no-print">
-  <select id="overviewFilter" onchange="renderOverview()" class="h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white">
-    <option value="currentDate" id="optCurrentDate">Theo ngày đang chọn</option>
-    <option value="allDates" id="optAllDates">Tất cả các ngày đã điểm danh</option>
-  </select>
-  <button onclick="exportOverviewCSV()" class="h-9 px-3.5 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
-    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> <span id="txtExportOverviewCsv">Xuất CSV thống kê</span>
-  </button>
-</div>
-
-```
-
-
-2. Trong `applyI18n()`, xóa hai khóa `overviewHeading: 'overviewHeading'` và `overviewSub: 'overviewSub'` khỏi `map` để tránh báo `null` khi đổi ngôn ngữ VI/KM.
-
-### Bản `index.html` hoàn chỉnh
-
-```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -1175,5 +1151,3 @@
   </script>
 </body>
 </html>
-
-```
