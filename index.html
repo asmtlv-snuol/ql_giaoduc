@@ -16,6 +16,8 @@
       --agri-green: #0f5132;
       --agri-green-2: #198754;
       --agri-gold: #d4a017;
+      --agri-mint: #d8f3dc;
+      --agri-mint-border: #74c69d;
       --agri-bg: #f3f6f4;
     }
     body {
@@ -27,29 +29,66 @@
       background: linear-gradient(120deg, #0b3d26 0%, #0f5132 58%, #166534 100%);
       border-bottom: 3px solid var(--agri-gold);
     }
+    .mint-panel {
+      background: #e9f5ec;
+      border: 1px solid #95d5b2;
+      border-radius: 0.9rem;
+      padding: 0.65rem 0.75rem;
+    }
+    .mint-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      height: 2.25rem;
+      padding: 0 0.75rem;
+      border-radius: 0.55rem;
+      font-weight: 600;
+      font-size: 0.8125rem;
+      color: #0b3d26;
+      background: #d8f3dc;
+      border: 1px solid #74c69d;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .mint-btn:hover { background: #b7e4c7; }
+    .mint-btn-danger:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
     .tab-btn {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      padding: 0.55rem 1rem;
-      border-radius: 0.65rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 0.6rem;
       font-weight: 600;
-      font-size: 0.875rem;
-      color: rgba(255, 255, 255, 0.88);
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.85rem;
+      color: #0b3d26;
+      background: #d8f3dc;
+      border: 1px solid #74c69d;
       transition: all 0.15s ease;
       white-space: nowrap;
     }
-    .tab-btn:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+    .tab-btn:hover { background: #b7e4c7; }
     .tab-btn.active {
-      background: #ffffff;
-      color: #0f5132;
-      border-color: #ffffff;
-      box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.35);
+      background: #0f5132;
+      color: #ffffff;
+      border-color: #0f5132;
+      box-shadow: 0 4px 12px -4px rgba(11, 61, 38, 0.45);
     }
     .btn-gold { background-color: var(--agri-gold); color: #0b2819; font-weight: 700; }
     .btn-gold:hover { background-color: #c29112; }
+    .flag-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 34px;
+      border: 2px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .flag-btn.active {
+      border-color: #d4a017;
+      box-shadow: inset 0 0 0 1px #ffffff;
+      transform: scale(1.03);
+    }
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
@@ -61,24 +100,33 @@
   <!-- MÀN HÌNH ĐĂNG NHẬP -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 agri-header">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-emerald-900/15">
-      <div class="px-6 py-5 bg-[#0f5132] text-white flex items-center justify-between border-b-2 border-[#d4a017]">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-white p-1 shadow shrink-0 flex items-center justify-center">
-            <svg viewBox="0 0 120 110" class="w-full h-full" aria-label="Logo G">
-              <polygon points="34,6 86,6 114,55 86,104 34,104 6,55" fill="none" stroke="#0c6b36" stroke-width="8" stroke-linejoin="round" />
-              <path d="M35,80 L35,54 C35,36 48,27 66,27 L98,27 L87,40 L63,40 C54,40 49,45 49,54 L49,68 L96,68 C96,86 83,96 63,96 L35,96 Z" fill="#0c6b36" />
-              <path d="M35,80 L35,54 C35,36 48,27 66,27 L98,27 L87,40 L63,40 C54,40 49,45 49,54 L49,80 Z" fill="#7ac143" />
-              <polygon points="52,58 72,44 96,44 96,58" fill="#0c6b36" />
+      <div class="px-6 py-5 bg-[#0f5132] text-white flex items-center justify-between gap-3 border-b-2 border-[#d4a017]">
+        <div class="min-w-0">
+          <div class="inline-flex items-center bg-white rounded-md px-2 py-1 shadow-sm">
+            <svg viewBox="0 0 360 56" class="h-5 w-auto" aria-label="THACO AGRI">
+              <text x="0" y="42" font-family="Be Vietnam Pro, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="1" fill="#14532d">THACO</text>
+              <text x="166" y="42" font-family="Be Vietnam Pro, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="1" fill="#14532d">A</text>
+              <path d="M225 10 H255 L244 21 H225 C216 21 212 25 212 33 C212 41 216 45 225 45 H238 L238 33 H226 L234 25 H254 V46 C246 50 236 52 224 52 C205 52 196 44 196 31 C196 18 206 10 225 10 Z" fill="#65a30d" />
+              <text x="260" y="42" font-family="Be Vietnam Pro, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="1" fill="#14532d">GRI</text>
             </svg>
           </div>
-          <div>
-            <div class="text-[11px] uppercase tracking-wider text-amber-300 font-semibold">THACO AGRI • SNUOL</div>
-            <h2 id="loginTitle" class="text-base font-bold mt-0.5 leading-snug">Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol</h2>
-          </div>
+          <h2 id="loginTitle" class="text-sm font-bold mt-2 leading-snug">Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol</h2>
         </div>
-        <div class="flex rounded-lg overflow-hidden border border-white/30 text-xs font-semibold shrink-0">
-          <button type="button" onclick="setLang('vi')" id="loginLangVi" class="px-2.5 py-1 bg-white text-[#0f5132]">VI</button>
-          <button type="button" onclick="setLang('km')" id="loginLangKm" class="px-2.5 py-1 text-white">ខ្មែរ</button>
+        <div class="inline-flex rounded-lg overflow-hidden border border-white/30 bg-black/20 shrink-0">
+          <button type="button" onclick="setLang('vi')" id="loginLangVi" class="flag-btn active" title="Tiếng Việt" aria-label="Tiếng Việt">
+            <svg viewBox="0 0 30 20" class="w-7 h-5 rounded-[2px]">
+              <rect width="30" height="20" fill="#da251d" />
+              <polygon points="15,4 17.8,12.5 10.6,7.3 19.4,7.3 12.2,12.5" fill="#ff0" />
+            </svg>
+          </button>
+          <button type="button" onclick="setLang('km')" id="loginLangKm" class="flag-btn" title="ភាសាខ្មែរ" aria-label="ភាសាខ្មែរ">
+            <svg viewBox="0 0 30 20" class="w-7 h-5 rounded-[2px]">
+              <rect width="30" height="5" y="0" fill="#032ea1" />
+              <rect width="30" height="10" y="5" fill="#e00025" />
+              <rect width="30" height="5" y="15" fill="#032ea1" />
+              <path d="M9,14 L9,11 L11,11 L11,9 L13,9 L13,6 L15,4.5 L17,6 L17,9 L19,9 L19,11 L21,11 L21,14 Z" fill="#fff" />
+            </svg>
+          </button>
         </div>
       </div>
       <form onsubmit="handleLogin(event)" class="p-6 space-y-4">
@@ -104,35 +152,44 @@
   <!-- ỨNG DỤNG CHÍNH -->
   <div id="appShell" class="hidden">
     <header class="agri-header text-white sticky top-0 z-30 shadow-md no-print">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-2.5">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-xl bg-white p-1.5 flex items-center justify-center shadow shrink-0 border-2 border-[#d4a017]">
-              <svg viewBox="0 0 120 110" class="w-full h-full" aria-label="Logo G">
-                <polygon points="34,6 86,6 114,55 86,104 34,104 6,55" fill="none" stroke="#0c6b36" stroke-width="8" stroke-linejoin="round" />
-                <path d="M35,80 L35,54 C35,36 48,27 66,27 L98,27 L87,40 L63,40 C54,40 49,45 49,54 L49,68 L96,68 C96,86 83,96 63,96 L35,96 Z" fill="#0c6b36" />
-                <path d="M35,80 L35,54 C35,36 48,27 66,27 L98,27 L87,40 L63,40 C54,40 49,45 49,54 L49,80 Z" fill="#7ac143" />
-                <polygon points="52,58 72,44 96,44 96,58" fill="#0c6b36" />
-              </svg>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center bg-white rounded-md px-2 py-1 shadow-sm shrink-0">
+                <svg viewBox="0 0 360 56" class="h-5 w-auto" aria-label="THACO AGRI">
+                  <text x="0" y="42" font-family="Be Vietnam Pro, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="1" fill="#14532d">THACO</text>
+                  <text x="166" y="42" font-family="Be Vietnam Pro, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="1" fill="#14532d">A</text>
+                  <path d="M225 10 H255 L244 21 H225 C216 21 212 25 212 33 C212 41 216 45 225 45 H238 L238 33 H226 L234 25 H254 V46 C246 50 236 52 224 52 C205 52 196 44 196 31 C196 18 206 10 225 10 Z" fill="#65a30d" />
+                  <text x="260" y="42" font-family="Be Vietnam Pro, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="1" fill="#14532d">GRI</text>
+                </svg>
+              </span>
+              <h1 id="appTitle" class="text-base sm:text-lg font-bold tracking-tight">Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol</h1>
+              <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/15 text-white">
+                <span class="w-2 h-2 rounded-full bg-amber-300"></span>
+                <span id="syncText">Đang khởi tạo...</span>
+              </span>
             </div>
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#d4a017] text-[#0b2819]">THACO AGRI</span>
-                <h1 id="appTitle" class="text-base sm:text-lg font-bold tracking-tight">Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol</h1>
-                <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/15 text-white">
-                  <span class="w-2 h-2 rounded-full bg-amber-300"></span>
-                  <span id="syncText">Đang khởi tạo...</span>
-                </span>
-              </div>
-              <p id="appSubtitle" class="text-xs text-emerald-100/90 mt-0.5">Theo dõi chuyên cần, hồ sơ học sinh/ trẻ &amp; thống kê toàn Khu liên hợp nông nghiệp Snuol</p>
-            </div>
+            <p id="appSubtitle" class="text-xs text-emerald-100/90 mt-1">Theo dõi chuyên cần, hồ sơ học sinh/ trẻ &amp; thống kê toàn Khu liên hợp nông nghiệp Snuol</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <!-- Nút chuyển đổi ngôn ngữ (không hiển thị song song) -->
-            <div class="inline-flex rounded-lg overflow-hidden border border-white/35 bg-black/15 text-xs font-bold">
-              <button type="button" id="langBtnVi" onclick="setLang('vi')" class="px-3 h-9 bg-white text-[#0f5132]">Tiếng Việt</button>
-              <button type="button" id="langBtnKm" onclick="setLang('km')" class="px-3 h-9 text-white hover:bg-white/10">ភាសាខ្មែរ</button>
+            <!-- Nút quốc kỳ chuyển đổi ngôn ngữ -->
+            <div class="inline-flex rounded-lg overflow-hidden border border-white/35 bg-black/20">
+              <button type="button" id="langBtnVi" onclick="setLang('vi')" class="flag-btn active" title="Tiếng Việt" aria-label="Tiếng Việt">
+                <svg viewBox="0 0 30 20" class="w-7 h-5 rounded-[2px]">
+                  <rect width="30" height="20" fill="#da251d" />
+                  <polygon points="15,4 17.8,12.5 10.6,7.3 19.4,7.3 12.2,12.5" fill="#ff0" />
+                </svg>
+              </button>
+              <button type="button" id="langBtnKm" onclick="setLang('km')" class="flag-btn" title="ភាសាខ្មែរ" aria-label="ភាសាខ្មែរ">
+                <svg viewBox="0 0 30 20" class="w-7 h-5 rounded-[2px]">
+                  <rect width="30" height="5" y="0" fill="#032ea1" />
+                  <rect width="30" height="10" y="5" fill="#e00025" />
+                  <rect width="30" height="5" y="15" fill="#032ea1" />
+                  <path d="M9,14 L9,11 L11,11 L11,9 L13,9 L13,6 L15,4.5 L17,6 L17,9 L19,9 L19,11 L21,11 L21,14 Z" fill="#fff" />
+                </svg>
+              </button>
             </div>
 
             <span id="currentUserPill" class="h-9 px-3 rounded-lg bg-white/12 border border-white/20 text-xs font-medium inline-flex items-center gap-1.5"></span>
@@ -145,49 +202,50 @@
           </div>
         </div>
 
-        <!-- Thanh chọn lớp & thao tác -->
-        <div class="mt-3 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="classSelect" onchange="onChangeClass()" class="h-9 px-3 rounded-lg bg-white text-slate-800 text-sm font-semibold min-w-[180px] focus:outline-none"></select>
-            <button id="btnCreateClass" onclick="openClassModal('create')" class="h-9 px-3 rounded-lg btn-gold text-xs sm:text-sm inline-flex items-center gap-1">
-              <i data-lucide="plus" class="w-4 h-4"></i> <span id="txtCreateClass">Tạo lớp</span>
-            </button>
-            <button id="btnEditClass" onclick="openClassModal('edit')" class="h-9 px-3 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1">
-              <i data-lucide="pencil" class="w-3.5 h-3.5"></i> <span id="txtEditClass">Sửa lớp</span>
-            </button>
-            <button id="btnDeleteClass" onclick="deleteCurrentClass()" class="h-9 px-3 rounded-lg bg-white/15 hover:bg-rose-600 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span id="txtDeleteClass">Xóa lớp</span>
-            </button>
+        <!-- Khung màu xanh lá nhạt: chọn lớp, thao tác & tabs -->
+        <div class="mint-panel space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="classSelect" onchange="onChangeClass()" class="h-9 px-3 rounded-lg bg-white text-slate-800 border border-[#74c69d] text-sm font-semibold min-w-[180px] focus:outline-none"></select>
+              <button id="btnCreateClass" onclick="openClassModal('create')" class="h-9 px-3 rounded-lg btn-gold text-xs sm:text-sm inline-flex items-center gap-1">
+                <i data-lucide="plus" class="w-4 h-4"></i> <span id="txtCreateClass">Tạo lớp</span>
+              </button>
+              <button id="btnEditClass" onclick="openClassModal('edit')" class="mint-btn">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i> <span id="txtEditClass">Sửa lớp</span>
+              </button>
+              <button id="btnDeleteClass" onclick="deleteCurrentClass()" class="mint-btn mint-btn-danger">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span id="txtDeleteClass">Xóa lớp</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="syncFromCloud(true)" class="mint-btn">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> <span id="txtSync">Đồng bộ</span>
+              </button>
+              <button onclick="exportBackupJSON()" class="h-9 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> <span id="txtBackup">Sao lưu JSON</span>
+              </button>
+              <label id="lblRestoreJson" class="mint-btn cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> <span id="txtRestore">Khôi phục</span>
+                <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+              </label>
+            </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="syncFromCloud(true)" class="h-9 px-3 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> <span id="txtSync">Đồng bộ</span>
-            </button>
-            <button onclick="exportBackupJSON()" class="h-9 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-semibold inline-flex items-center gap-1">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i> <span id="txtBackup">Sao lưu JSON</span>
-            </button>
-            <label id="lblRestoreJson" class="h-9 px-3 rounded-lg bg-slate-900/70 hover:bg-slate-900 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1 cursor-pointer">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i> <span id="txtRestore">Khôi phục</span>
-              <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
-            </label>
+          <div class="pt-2 border-t border-[#95d5b2] flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+            <div id="teacherInfoBar" class="text-xs text-[#0b3d26] flex flex-wrap items-center gap-x-4 gap-y-1"></div>
+            <nav class="flex flex-wrap gap-2">
+              <button id="tabBtn-overview" onclick="switchTab('overview')" class="tab-btn active">
+                <i data-lucide="bar-chart-3" class="w-4 h-4"></i> <span id="txtTabOverview">Thống kê chung</span>
+              </button>
+              <button id="tabBtn-attendance" onclick="switchTab('attendance')" class="tab-btn">
+                <i data-lucide="check-square" class="w-4 h-4"></i> <span id="txtTabAttendance">Điểm danh</span>
+              </button>
+              <button id="tabBtn-students" onclick="switchTab('students')" class="tab-btn">
+                <i data-lucide="users" class="w-4 h-4"></i> <span id="txtTabStudents">Danh sách học sinh/ trẻ</span>
+              </button>
+            </nav>
           </div>
-        </div>
-
-        <!-- Thông tin Giáo viên & Tabs -->
-        <div class="mt-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-          <div id="teacherInfoBar" class="text-xs text-emerald-50 flex flex-wrap items-center gap-x-4 gap-y-1"></div>
-          <nav class="flex flex-wrap gap-2">
-            <button id="tabBtn-overview" onclick="switchTab('overview')" class="tab-btn active">
-              <i data-lucide="bar-chart-3" class="w-4 h-4"></i> <span id="txtTabOverview">Thống kê chung</span>
-            </button>
-            <button id="tabBtn-attendance" onclick="switchTab('attendance')" class="tab-btn">
-              <i data-lucide="check-square" class="w-4 h-4"></i> <span id="txtTabAttendance">Điểm danh</span>
-            </button>
-            <button id="tabBtn-students" onclick="switchTab('students')" class="tab-btn">
-              <i data-lucide="users" class="w-4 h-4"></i> <span id="txtTabStudents">Danh sách học sinh/ trẻ</span>
-            </button>
-          </nav>
         </div>
       </div>
     </header>
@@ -504,11 +562,11 @@
       const isVi = lang === 'vi';
       ['langBtnVi', 'loginLangVi'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.className = isVi ? 'px-3 h-9 bg-white text-[#0f5132]' : 'px-3 h-9 text-white hover:bg-white/10';
+        if (el) el.className = isVi ? 'flag-btn active' : 'flag-btn';
       });
       ['langBtnKm', 'loginLangKm'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.className = !isVi ? 'px-3 h-9 bg-white text-[#0f5132]' : 'px-3 h-9 text-white hover:bg-white/10';
+        if (el) el.className = !isVi ? 'flag-btn active' : 'flag-btn';
       });
       applyI18n();
       if (currentUser) renderAll();
