@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,10 +20,12 @@
       --agri-mint-border: #74c69d;
       --agri-bg: #f3f6f4;
     }
+    html { -webkit-text-size-adjust: 100%; }
     body {
       font-family: "Be Vietnam Pro", "Noto Sans Khmer", system-ui, sans-serif;
       background-color: var(--agri-bg);
       color: #1e293b;
+      padding-bottom: env(safe-area-inset-bottom);
     }
     .thaco-wordmark {
       font-family: Cambria, "Hoefler Text", Utopia, "Liberation Serif", "Times New Roman", serif;
@@ -45,8 +47,9 @@
     .mint-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 0.35rem;
-      height: 2.25rem;
+      min-height: 2.5rem;
       padding: 0 0.75rem;
       border-radius: 0.55rem;
       font-weight: 600;
@@ -56,22 +59,26 @@
       border: 1px solid #74c69d;
       transition: all 0.15s ease;
       white-space: nowrap;
+      touch-action: manipulation;
     }
     .mint-btn:hover { background: #b7e4c7; }
     .mint-btn-danger:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
     .tab-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 0.45rem;
-      padding: 0.5rem 0.95rem;
+      min-height: 2.5rem;
+      padding: 0.5rem 0.9rem;
       border-radius: 0.6rem;
       font-weight: 600;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #0b3d26;
       background: #d8f3dc;
       border: 1px solid #74c69d;
       transition: all 0.15s ease;
       white-space: nowrap;
+      touch-action: manipulation;
     }
     .tab-btn:hover { background: #b7e4c7; }
     .tab-btn.active {
@@ -80,19 +87,25 @@
       border-color: #0f5132;
       box-shadow: 0 4px 12px -4px rgba(11, 61, 38, 0.45);
     }
-    .btn-gold { background-color: var(--agri-gold); color: #0b2819; font-weight: 700; }
+    .btn-gold {
+      background-color: var(--agri-gold);
+      color: #0b2819;
+      font-weight: 700;
+      touch-action: manipulation;
+    }
     .btn-gold:hover { background-color: #c29112; }
     .flag-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 44px;
-      height: 34px;
+      width: 46px;
+      height: 38px;
       border: none;
       opacity: 0.38;
       filter: saturate(0.55);
       transform: scale(0.94);
       transition: all 0.16s ease;
+      touch-action: manipulation;
     }
     .flag-btn:hover { opacity: 0.72; }
     .flag-btn.active {
@@ -100,6 +113,16 @@
       filter: saturate(1.12) brightness(1.06);
       transform: scale(1.03);
       background: rgba(255, 255, 255, 0.14);
+    }
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (max-width: 639px) {
+      input, select, textarea { font-size: 16px !important; }
+      .agri-header { position: static; }
+      .mint-panel { padding: 0.55rem; }
+      th, td { padding: 0.6rem 0.65rem !important; }
     }
     @media print {
       .no-print { display: none !important; }
@@ -110,14 +133,14 @@
 <body class="min-h-screen">
 
   <!-- MÀN HÌNH ĐĂNG NHẬP -->
-  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 agri-header">
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-3 sm:p-4 agri-header">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-emerald-900/15">
-      <div class="px-6 py-5 bg-[#0f5132] text-white flex items-center justify-between gap-3 border-b-2 border-[#d4a017]">
+      <div class="px-5 py-4 sm:px-6 sm:py-5 bg-[#0f5132] text-white flex items-center justify-between gap-3 border-b-2 border-[#d4a017]">
         <div class="min-w-0">
           <div class="inline-flex items-center bg-white rounded-md px-2.5 py-1 shadow-sm">
             <span class="thaco-wordmark text-sm sm:text-base">THACO AGRI</span>
           </div>
-          <h2 id="loginTitle" class="text-sm font-bold mt-2 leading-snug">Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol</h2>
+          <h2 id="loginTitle" class="text-xs sm:text-sm font-bold mt-2 leading-snug">Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol</h2>
         </div>
         <div class="inline-flex rounded-lg overflow-hidden border border-white/25 bg-black/20 shrink-0">
           <button type="button" onclick="setLang('vi')" id="loginLangVi" class="flag-btn active" title="Tiếng Việt" aria-label="Tiếng Việt">
@@ -136,21 +159,19 @@
           </button>
         </div>
       </div>
-      <form onsubmit="handleLogin(event)" class="p-6 space-y-4">
+      <form onsubmit="handleLogin(event)" class="p-5 sm:p-6 space-y-4">
         <div>
           <label id="lblLoginId" class="block text-sm font-semibold text-slate-700 mb-1">ID tài khoản</label>
-          <input id="loginIdInput" type="text" required autocomplete="username" placeholder="VD: admin hoặc gv_snuol" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700" />
+          <input id="loginIdInput" type="text" required autocomplete="username" placeholder="VD: admin hoặc gv_snuol" class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700" />
         </div>
         <div>
           <label id="lblLoginPass" class="block text-sm font-semibold text-slate-700 mb-1">Mật khẩu</label>
-          <input id="loginPassInput" type="password" required autocomplete="current-password" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700" />
+          <input id="loginPassInput" type="password" required autocomplete="current-password" class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700" />
         </div>
         <p id="loginError" class="text-xs text-rose-600 hidden"></p>
-        <button id="btnLoginSubmit" type="submit" class="w-full h-10 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white font-semibold text-sm transition">Đăng nhập</button>
-        <div class="text-[11px] text-slate-500 bg-slate-50 rounded-lg p-3 border border-slate-200 space-y-1">
-          <div id="loginHintTitle" class="font-semibold text-slate-700">Tài khoản mặc định (nên đổi sau khi vào):</div>
-          <div>• Quản lý: <code>admin</code> / <code>admin123</code></div>
-          <div>• Người dùng: <code>gv_snuol</code> / <code>123456</code></div>
+        <button id="btnLoginSubmit" type="submit" class="w-full h-11 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white font-semibold text-sm transition">Đăng nhập</button>
+        <div class="text-xs text-slate-600 bg-slate-50 rounded-lg p-3 border border-slate-200 text-center">
+          <div id="loginHintTitle" class="font-semibold text-slate-700">Liên hệ với Bộ phận nghiệp vụ An sinh để cấp tài khoản</div>
         </div>
       </form>
     </div>
@@ -159,23 +180,23 @@
   <!-- ỨNG DỤNG CHÍNH -->
   <div id="appShell" class="hidden">
     <header class="agri-header text-white sticky top-0 z-30 shadow-md no-print">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-2.5">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 space-y-2 sm:space-y-2.5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3">
           <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="inline-flex items-center bg-white rounded-md px-2.5 py-1 shadow-sm shrink-0">
-                <span class="thaco-wordmark text-sm sm:text-base">THACO AGRI</span>
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <span class="inline-flex items-center bg-white rounded-md px-2 py-1 shadow-sm shrink-0">
+                <span class="thaco-wordmark text-xs sm:text-base">THACO AGRI</span>
               </span>
-              <h1 id="appTitle" class="text-base sm:text-lg font-bold tracking-tight">Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol</h1>
-              <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/15 text-white">
+              <h1 id="appTitle" class="text-sm sm:text-lg font-bold tracking-tight leading-snug">Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol</h1>
+              <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-medium bg-white/15 text-white">
                 <span class="w-2 h-2 rounded-full bg-amber-300"></span>
                 <span id="syncText">Đang khởi tạo...</span>
               </span>
             </div>
-            <p id="appSubtitle" class="text-xs text-emerald-100/90 mt-1">Theo dõi chuyên cần, hồ sơ học sinh/ trẻ &amp; thống kê toàn Khu liên hợp nông nghiệp Snuol</p>
+            <p id="appSubtitle" class="hidden sm:block text-xs text-emerald-100/90 mt-1">Theo dõi chuyên cần, hồ sơ học sinh/ trẻ &amp; thống kê toàn Khu liên hợp nông nghiệp Snuol</p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
             <!-- Nút quốc kỳ chuyển đổi ngôn ngữ -->
             <div class="inline-flex rounded-lg overflow-hidden border border-white/25 bg-black/20">
               <button type="button" id="langBtnVi" onclick="setLang('vi')" class="flag-btn active" title="Tiếng Việt" aria-label="Tiếng Việt">
@@ -194,22 +215,24 @@
               </button>
             </div>
 
-            <span id="currentUserPill" class="h-9 px-3 rounded-lg bg-white/12 border border-white/20 text-xs font-medium inline-flex items-center gap-1.5"></span>
-            <button id="btnAccountsModal" onclick="openAccountsModal()" class="hidden h-9 px-3 rounded-lg btn-gold text-xs sm:text-sm inline-flex items-center gap-1.5">
-              <i data-lucide="shield-check" class="w-4 h-4"></i> <span id="txtAccounts">Tài khoản</span>
-            </button>
-            <button onclick="logout()" class="h-9 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
-              <i data-lucide="log-out" class="w-4 h-4"></i> <span id="txtLogout">Đăng xuất</span>
-            </button>
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <span id="currentUserPill" class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-lg bg-white/12 border border-white/20 text-[11px] sm:text-xs font-medium inline-flex items-center gap-1.5 truncate max-w-[140px] sm:max-w-none"></span>
+              <button id="btnAccountsModal" onclick="openAccountsModal()" class="hidden h-9 sm:h-10 px-2.5 sm:px-3 rounded-lg btn-gold text-xs sm:text-sm inline-flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-4 h-4"></i> <span id="txtAccounts">Tài khoản</span>
+              </button>
+              <button onclick="logout()" class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
+                <i data-lucide="log-out" class="w-4 h-4"></i> <span id="txtLogout">Đăng xuất</span>
+              </button>
+            </div>
           </div>
         </div>
 
         <!-- Khung màu xanh lá nhạt: chọn lớp, thao tác & tabs -->
-        <div class="mint-panel space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="classSelect" onchange="onChangeClass()" class="h-9 px-3 rounded-lg bg-white text-slate-800 border border-[#74c69d] text-sm font-semibold min-w-[180px] focus:outline-none"></select>
-              <button id="btnCreateClass" onclick="openClassModal('create')" class="h-9 px-3 rounded-lg btn-gold text-xs sm:text-sm inline-flex items-center gap-1">
+        <div class="mint-panel space-y-2 sm:space-y-2.5">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
+              <select id="classSelect" onchange="onChangeClass()" class="col-span-2 sm:col-span-1 h-10 sm:h-9 px-3 rounded-lg bg-white text-slate-800 border border-[#74c69d] text-sm font-semibold sm:min-w-[180px] focus:outline-none"></select>
+              <button id="btnCreateClass" onclick="openClassModal('create')" class="h-10 sm:h-9 px-3 rounded-lg btn-gold text-xs sm:text-sm inline-flex items-center justify-center gap-1">
                 <i data-lucide="plus" class="w-4 h-4"></i> <span id="txtCreateClass">Tạo lớp</span>
               </button>
               <button id="btnEditClass" onclick="openClassModal('edit')" class="mint-btn">
@@ -220,11 +243,11 @@
               </button>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
               <button onclick="syncFromCloud(true)" class="mint-btn">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> <span id="txtSync">Đồng bộ</span>
               </button>
-              <button onclick="exportBackupJSON()" class="h-9 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1">
+              <button onclick="exportBackupJSON()" class="min-h-[2.5rem] sm:min-h-[2.25rem] px-2.5 sm:px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i> <span id="txtBackup">Sao lưu JSON</span>
               </button>
               <label id="lblRestoreJson" class="mint-btn cursor-pointer">
@@ -235,15 +258,15 @@
           </div>
 
           <div class="pt-2 border-t border-[#95d5b2] flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-            <div id="teacherInfoBar" class="text-xs text-[#0b3d26] flex flex-wrap items-center gap-x-4 gap-y-1"></div>
-            <nav class="flex flex-wrap gap-2">
-              <button id="tabBtn-overview" onclick="switchTab('overview')" class="tab-btn active">
+            <div id="teacherInfoBar" class="text-xs text-[#0b3d26] flex flex-wrap items-center gap-x-3 gap-y-1"></div>
+            <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 md:pb-0">
+              <button id="tabBtn-overview" onclick="switchTab('overview')" class="tab-btn active shrink-0">
                 <i data-lucide="bar-chart-3" class="w-4 h-4"></i> <span id="txtTabOverview">Thống kê chung</span>
               </button>
-              <button id="tabBtn-attendance" onclick="switchTab('attendance')" class="tab-btn">
+              <button id="tabBtn-attendance" onclick="switchTab('attendance')" class="tab-btn shrink-0">
                 <i data-lucide="check-square" class="w-4 h-4"></i> <span id="txtTabAttendance">Điểm danh</span>
               </button>
-              <button id="tabBtn-students" onclick="switchTab('students')" class="tab-btn">
+              <button id="tabBtn-students" onclick="switchTab('students')" class="tab-btn shrink-0">
                 <i data-lucide="users" class="w-4 h-4"></i> <span id="txtTabStudents">Danh sách học sinh/ trẻ</span>
               </button>
             </nav>
@@ -252,23 +275,23 @@
       </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5">
       <!-- TAB 1: THỐNG KÊ CHUNG -->
-      <section id="tab-overview" class="space-y-5">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-end gap-2 shadow-sm no-print">
-          <select id="overviewFilter" onchange="renderOverview()" class="h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white">
+      <section id="tab-overview" class="space-y-4 sm:space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2 shadow-sm no-print">
+          <select id="overviewFilter" onchange="renderOverview()" class="h-10 sm:h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white w-full sm:w-auto">
             <option value="currentDate" id="optCurrentDate">Theo ngày đang chọn</option>
             <option value="allDates" id="optAllDates">Tất cả các ngày đã điểm danh</option>
           </select>
-          <button onclick="exportOverviewCSV()" class="h-9 px-3.5 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
+          <button onclick="exportOverviewCSV()" class="h-10 sm:h-9 px-3.5 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 w-full sm:w-auto">
             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> <span id="txtExportOverviewCsv">Xuất CSV thống kê</span>
           </button>
         </div>
-        <div id="overviewCards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3"></div>
+        <div id="overviewCards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3"></div>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead id="overviewThead" class="bg-emerald-950 text-emerald-50 text-xs uppercase"></thead>
+          <div class="table-scroll">
+            <table class="w-full text-xs sm:text-sm text-left min-w-[760px]">
+              <thead id="overviewThead" class="bg-emerald-950 text-emerald-50 text-[11px] sm:text-xs uppercase"></thead>
               <tbody id="overviewTableBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
@@ -276,33 +299,33 @@
       </section>
 
       <!-- TAB 2: ĐIỂM DANH -->
-      <section id="tab-attendance" class="hidden space-y-5">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 shadow-sm">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <label id="lblAttDate" class="text-sm font-semibold text-slate-700">Ngày điểm danh:</label>
-            <input type="date" id="attendanceDate" onchange="onChangeDate()" class="h-9 px-3 rounded-lg border border-slate-300 text-sm" />
+      <section id="tab-attendance" class="hidden space-y-4 sm:space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2">
+            <label id="lblAttDate" class="text-xs sm:text-sm font-semibold text-slate-700">Ngày điểm danh:</label>
+            <input type="date" id="attendanceDate" onchange="onChangeDate()" class="h-10 sm:h-9 px-3 rounded-lg border border-slate-300 text-sm" />
             <span id="lockStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold"></span>
-            <button id="btnMarkAllPresent" onclick="markAllPresent()" class="h-9 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-medium">
+            <button id="btnMarkAllPresent" onclick="markAllPresent()" class="h-10 sm:h-9 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-medium flex-1 sm:flex-initial">
               <span id="txtMarkAll">Tất cả Có mặt</span>
             </button>
-            <button id="btnCompleteAttendance" onclick="toggleCompleteAttendance()" class="h-9 px-3.5 rounded-lg btn-gold text-xs sm:text-sm inline-flex items-center gap-1.5">
+            <button id="btnCompleteAttendance" onclick="toggleCompleteAttendance()" class="h-10 sm:h-9 px-3.5 rounded-lg btn-gold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-initial">
               <i data-lucide="lock" class="w-4 h-4"></i> <span id="txtCompleteAttendance">Hoàn thành điểm danh</span>
             </button>
           </div>
-          <div class="flex flex-wrap items-center gap-2 no-print">
-            <button onclick="exportAttendanceExcel()" class="h-9 px-3.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 no-print">
+            <button onclick="exportAttendanceExcel()" class="h-10 sm:h-9 px-3.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5">
               <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> <span id="txtExportExcel">Xuất Excel</span>
             </button>
-            <button onclick="exportAttendancePDF()" class="h-9 px-3.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
+            <button onclick="exportAttendancePDF()" class="h-10 sm:h-9 px-3.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5">
               <i data-lucide="printer" class="w-4 h-4"></i> <span id="txtExportPdf">Xuất PDF</span>
             </button>
           </div>
         </div>
-        <div id="attendanceCards" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+        <div id="attendanceCards" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3"></div>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead id="attendanceThead" class="bg-emerald-950 text-emerald-50 text-xs uppercase"></thead>
+          <div class="table-scroll">
+            <table class="w-full text-xs sm:text-sm text-left min-w-[740px]">
+              <thead id="attendanceThead" class="bg-emerald-950 text-emerald-50 text-[11px] sm:text-xs uppercase"></thead>
               <tbody id="attendanceTableBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
@@ -310,32 +333,32 @@
       </section>
 
       <!-- TAB 3: DANH SÁCH HỌC SINH/ TRẺ -->
-      <section id="tab-students" class="hidden space-y-5">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 shadow-sm">
+      <section id="tab-students" class="hidden space-y-4 sm:space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 shadow-sm">
           <div>
-            <h2 id="studentsHeading" class="text-base font-bold text-[#0f5132]">Danh sách học sinh/ trẻ</h2>
+            <h2 id="studentsHeading" class="text-sm sm:text-base font-bold text-[#0f5132]">Danh sách học sinh/ trẻ</h2>
             <p id="studentsSub" class="text-xs text-slate-500">Quản lý đầy đủ 9 trường thông tin bắt buộc (ប Nam / ស Nữ)</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 no-print">
-            <button id="btnAddStudent" onclick="openStudentModal('create')" class="h-9 px-3.5 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 no-print">
+            <button id="btnAddStudent" onclick="openStudentModal('create')" class="h-10 sm:h-9 px-3.5 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5">
               <i data-lucide="user-plus" class="w-4 h-4"></i> <span id="txtAddStudent">Thêm học sinh/ trẻ</span>
             </button>
-            <button onclick="downloadExcelTemplate()" class="h-9 px-3.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
+            <button onclick="downloadExcelTemplate()" class="h-10 sm:h-9 px-3.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5">
               <i data-lucide="download" class="w-4 h-4"></i> <span id="txtTemplate">Mẫu Excel</span>
             </button>
-            <label id="lblImportExcel" class="h-9 px-3.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer">
+            <label id="lblImportExcel" class="h-10 sm:h-9 px-3.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer">
               <i data-lucide="upload" class="w-4 h-4"></i> <span id="txtImportExcel">Nhập Excel</span>
               <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImport(event)" />
             </label>
-            <button onclick="exportStudentsCSV()" class="h-9 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 inline-flex items-center gap-1.5">
+            <button onclick="exportStudentsCSV()" class="h-10 sm:h-9 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 inline-flex items-center justify-center gap-1.5">
               <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-700"></i> <span id="txtExportStudentsCsv">Xuất CSV</span>
             </button>
           </div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead id="studentsThead" class="bg-emerald-950 text-emerald-50 text-xs uppercase"></thead>
+          <div class="table-scroll">
+            <table class="w-full text-xs sm:text-sm text-left min-w-[680px]">
+              <thead id="studentsThead" class="bg-emerald-950 text-emerald-50 text-[11px] sm:text-xs uppercase"></thead>
               <tbody id="studentsTableBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
@@ -345,8 +368,8 @@
   </div>
 
   <!-- MODAL: TẠO / SỬA LỚP -->
-  <div id="classModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl overflow-hidden">
+  <div id="classModal" class="fixed inset-0 bg-slate-900/50 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full shadow-xl overflow-hidden">
       <div class="px-5 py-4 bg-[#0f5132] text-white flex items-center justify-between">
         <h3 id="classModalTitle" class="text-base font-bold">Tạo lớp học mới</h3>
         <button onclick="closeClassModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -354,68 +377,68 @@
       <form onsubmit="saveClass(event)" class="p-5 space-y-4">
         <div>
           <label id="lblClassName" class="block text-sm font-medium text-slate-700 mb-1">Tên lớp *</label>
-          <input id="classNameInput" type="text" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm" />
+          <input id="classNameInput" type="text" required class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm" />
         </div>
         <div>
           <label id="lblTeacherName" class="block text-sm font-medium text-slate-700 mb-1">Giáo viên *</label>
-          <input id="teacherNameInput" type="text" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm" />
+          <input id="teacherNameInput" type="text" required class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm" />
         </div>
         <div>
           <label id="lblTeacherPhone" class="block text-sm font-medium text-slate-700 mb-1">Số điện thoại *</label>
-          <input id="teacherPhoneInput" type="tel" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm" />
+          <input id="teacherPhoneInput" type="tel" inputmode="tel" required class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeClassModal()" class="h-9 px-4 rounded-lg border border-slate-300 text-sm">Hủy</button>
-          <button type="submit" class="h-9 px-4 rounded-lg bg-[#0f5132] text-white text-sm font-medium">Lưu</button>
+          <button type="button" onclick="closeClassModal()" class="h-10 px-4 rounded-lg border border-slate-300 text-sm">Hủy</button>
+          <button type="submit" class="h-10 px-4 rounded-lg bg-[#0f5132] text-white text-sm font-medium">Lưu</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- MODAL: THÊM / SỬA HỌC SINH/ TRẺ -->
-  <div id="studentModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+  <div id="studentModal" class="fixed inset-0 bg-slate-900/50 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full shadow-xl overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 bg-[#0f5132] text-white flex items-center justify-between shrink-0">
         <h3 id="studentModalTitle" class="text-base font-bold">Thêm học sinh/ trẻ mới</h3>
         <button onclick="closeStudentModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="saveStudent(event)" class="p-5 overflow-y-auto space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div><label id="lblStName" class="block text-xs font-medium text-slate-700 mb-1">1. Họ và tên *</label><input id="stName" type="text" required class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" /></div>
-          <div><label id="lblStDob" class="block text-xs font-medium text-slate-700 mb-1">2. Ngày sinh *</label><input id="stDob" type="date" required class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" /></div>
-          <div><label id="lblStGender" class="block text-xs font-medium text-slate-700 mb-1">3. Giới tính *</label><select id="stGender" class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white"><option value="ប Nam">ប Nam</option><option value="ស Nữ">ស Nữ</option></select></div>
-          <div><label id="lblStCode" class="block text-xs font-medium text-slate-700 mb-1">4. Mã số học sinh/ trẻ *</label><input id="stCode" type="text" required class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" /></div>
-          <div><label id="lblStFather" class="block text-xs font-medium text-slate-700 mb-1">5. Họ tên cha *</label><input id="stFatherName" type="text" required class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" /></div>
-          <div><label id="lblStFatherWork" class="block text-xs font-medium text-slate-700 mb-1">6. Đơn vị cha *</label><input id="stFatherWork" type="text" required class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" /></div>
-          <div><label id="lblStMother" class="block text-xs font-medium text-slate-700 mb-1">7. Họ tên mẹ *</label><input id="stMotherName" type="text" required class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" /></div>
-          <div><label id="lblStMotherWork" class="block text-xs font-medium text-slate-700 mb-1">8. Đơn vị mẹ *</label><input id="stMotherWork" type="text" required class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" /></div>
-          <div class="sm:col-span-2"><label id="lblStPhone" class="block text-xs font-medium text-slate-700 mb-1">9. Số điện thoại khẩn cấp *</label><input id="stPhone" type="tel" required class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" /></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+          <div><label id="lblStName" class="block text-xs font-medium text-slate-700 mb-1">1. Họ và tên *</label><input id="stName" type="text" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm" /></div>
+          <div><label id="lblStDob" class="block text-xs font-medium text-slate-700 mb-1">2. Ngày sinh *</label><input id="stDob" type="date" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm" /></div>
+          <div><label id="lblStGender" class="block text-xs font-medium text-slate-700 mb-1">3. Giới tính *</label><select id="stGender" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white"><option value="ប Nam">ប Nam</option><option value="ស Nữ">ស Nữ</option></select></div>
+          <div><label id="lblStCode" class="block text-xs font-medium text-slate-700 mb-1">4. Mã số học sinh/ trẻ *</label><input id="stCode" type="text" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm" /></div>
+          <div><label id="lblStFather" class="block text-xs font-medium text-slate-700 mb-1">5. Họ tên cha *</label><input id="stFatherName" type="text" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm" /></div>
+          <div><label id="lblStFatherWork" class="block text-xs font-medium text-slate-700 mb-1">6. Đơn vị cha *</label><input id="stFatherWork" type="text" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm" /></div>
+          <div><label id="lblStMother" class="block text-xs font-medium text-slate-700 mb-1">7. Họ tên mẹ *</label><input id="stMotherName" type="text" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm" /></div>
+          <div><label id="lblStMotherWork" class="block text-xs font-medium text-slate-700 mb-1">8. Đơn vị mẹ *</label><input id="stMotherWork" type="text" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm" /></div>
+          <div class="sm:col-span-2"><label id="lblStPhone" class="block text-xs font-medium text-slate-700 mb-1">9. Số điện thoại khẩn cấp *</label><input id="stPhone" type="tel" inputmode="tel" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm" /></div>
         </div>
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-          <button type="button" onclick="closeStudentModal()" class="h-9 px-4 rounded-lg border border-slate-300 text-sm">Hủy</button>
-          <button type="submit" class="h-9 px-4 rounded-lg bg-[#0f5132] text-white text-sm font-medium">Lưu</button>
+          <button type="button" onclick="closeStudentModal()" class="h-10 px-4 rounded-lg border border-slate-300 text-sm">Hủy</button>
+          <button type="submit" class="h-10 px-4 rounded-lg bg-[#0f5132] text-white text-sm font-medium">Lưu</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- MODAL: QUẢN LÝ TÀI KHOẢN (CHỈ QUẢN LÝ) -->
-  <div id="accountsModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+  <div id="accountsModal" class="fixed inset-0 bg-slate-900/50 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full shadow-xl overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 bg-[#0f5132] text-white flex items-center justify-between shrink-0">
         <h3 id="accModalTitle" class="text-base font-bold">Quản lý tài khoản (ID &amp; Mật khẩu)</h3>
         <button onclick="closeAccountsModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-5 overflow-y-auto space-y-5">
         <form onsubmit="addOrUpdateAccount(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-          <input id="accIdInput" type="text" required placeholder="ID" class="h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white" />
-          <input id="accPassInput" type="text" required placeholder="Mật khẩu" class="h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white" />
-          <select id="accRoleInput" onchange="toggleAccClassSelect()" class="h-9 px-2 rounded-lg border border-slate-300 text-sm bg-white">
+          <input id="accIdInput" type="text" required placeholder="ID" class="h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white" />
+          <input id="accPassInput" type="text" required placeholder="Mật khẩu" class="h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white" />
+          <select id="accRoleInput" onchange="toggleAccClassSelect()" class="h-10 px-2 rounded-lg border border-slate-300 text-sm bg-white">
             <option value="user">Người dùng</option>
             <option value="admin">Quản lý</option>
           </select>
-          <select id="accClassInput" class="h-9 px-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
-          <button type="submit" class="sm:col-span-4 h-9 rounded-lg bg-[#0f5132] text-white text-sm font-semibold">Lưu tài khoản</button>
+          <select id="accClassInput" class="h-10 px-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
+          <button type="submit" class="sm:col-span-4 h-10 rounded-lg bg-[#0f5132] text-white text-sm font-semibold">Lưu tài khoản</button>
         </form>
         <div id="accountsList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden text-sm"></div>
       </div>
@@ -423,8 +446,8 @@
   </div>
 
   <!-- MODAL: CHI TIẾT HỌC SINH/ TRẺ -->
-  <div id="detailModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl overflow-hidden">
+  <div id="detailModal" class="fixed inset-0 bg-slate-900/50 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full shadow-xl overflow-hidden">
       <div class="px-5 py-4 bg-[#0f5132] text-white flex items-center justify-between">
         <h3 class="text-base font-bold">Hồ sơ học sinh/ trẻ</h3>
         <button onclick="document.getElementById('detailModal').classList.add('hidden');document.getElementById('detailModal').classList.remove('flex');"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -434,8 +457,8 @@
   </div>
 
   <!-- MODAL: XEM TRƯỚC NHẬP EXCEL -->
-  <div id="importPreviewModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-xl overflow-hidden max-h-[85vh] flex flex-col">
+  <div id="importPreviewModal" class="fixed inset-0 bg-slate-900/50 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-4xl w-full shadow-xl overflow-hidden max-h-[88vh] flex flex-col">
       <div class="px-5 py-4 bg-[#0f5132] text-white flex items-center justify-between shrink-0">
         <div>
           <h3 class="text-base font-bold">Xem trước Excel</h3>
@@ -443,15 +466,15 @@
         </div>
         <button onclick="closeImportPreview()"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="overflow-auto flex-1">
-        <table class="w-full text-xs text-left">
+      <div class="table-scroll flex-1">
+        <table class="w-full text-xs text-left min-w-[560px]">
           <thead class="bg-slate-50 border-b"><tr><th class="p-2">STT</th><th class="p-2">Mã</th><th class="p-2">Tên</th><th class="p-2">Ngày sinh</th><th class="p-2">Giới tính</th><th class="p-2">Số điện thoại</th><th class="p-2">Trạng thái</th></tr></thead>
           <tbody id="importPreviewBody" class="divide-y"></tbody>
         </table>
       </div>
       <div class="px-5 py-3 border-t flex justify-end gap-2">
-        <button onclick="closeImportPreview()" class="h-9 px-4 rounded-lg border text-sm">Hủy</button>
-        <button onclick="confirmExcelImport()" class="h-9 px-4 rounded-lg bg-[#0f5132] text-white text-sm font-medium">Xác nhận nhập</button>
+        <button onclick="closeImportPreview()" class="h-10 px-4 rounded-lg border text-sm">Hủy</button>
+        <button onclick="confirmExcelImport()" class="h-10 px-4 rounded-lg bg-[#0f5132] text-white text-sm font-medium">Xác nhận nhập</button>
       </div>
     </div>
   </div>
@@ -467,6 +490,7 @@
         title: 'Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol',
         subtitle: 'Theo dõi chuyên cần, hồ sơ học sinh/ trẻ & thống kê toàn Khu liên hợp nông nghiệp Snuol',
         loginId: 'ID tài khoản', loginPass: 'Mật khẩu', loginBtn: 'Đăng nhập',
+        loginHint: 'Liên hệ với Bộ phận nghiệp vụ An sinh để cấp tài khoản',
         loginErr: 'Sai ID hoặc mật khẩu.',
         roleAdmin: 'Quản lý', roleUser: 'Người dùng',
         accounts: 'Tài khoản', logout: 'Đăng xuất',
@@ -491,6 +515,7 @@
         title: 'គ្រប់គ្រងមត្តេយ្យសិក្សា និងថ្នាក់រៀន តំបន់កសិកម្មរួម ស្នួល',
         subtitle: 'តាមដានវត្តមាន ប្រវត្តិរូបសិស្ស/កុមារ និងស្ថិតិទូទាំងតំបន់កសិកម្មរួម ស្នួល',
         loginId: 'លេខសម្គាល់គណនី (ID)', loginPass: 'ពាក្យសម្ងាត់', loginBtn: 'ចូលប្រព័ន្ធ',
+        loginHint: 'សូមទាក់ទងផ្នែកសុខុមាលភាពដើម្បីស្នើសុំគណនី',
         loginErr: 'ID ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។',
         roleAdmin: 'អ្នកគ្រប់គ្រង', roleUser: 'អ្នកប្រើប្រាស់',
         accounts: 'គណនី', logout: 'ចាកចេញ',
@@ -566,7 +591,7 @@
 
     function applyI18n() {
       const map = {
-        loginTitle: 'title', lblLoginId: 'loginId', lblLoginPass: 'loginPass', btnLoginSubmit: 'loginBtn',
+        loginTitle: 'title', lblLoginId: 'loginId', lblLoginPass: 'loginPass', btnLoginSubmit: 'loginBtn', loginHintTitle: 'loginHint',
         appTitle: 'title', appSubtitle: 'subtitle', txtAccounts: 'accounts', txtLogout: 'logout',
         txtCreateClass: 'createClass', txtEditClass: 'editClass', txtDeleteClass: 'deleteClass',
         txtSync: 'sync', txtBackup: 'backup', txtRestore: 'restore',
@@ -788,7 +813,7 @@
       const rows = appState.classes.map((cls, i) => {
         const st = calcClassStats(cls, mode, d);
         sCls++; sSt += st.totalStudents; sP += st.present; sL += st.late; sE += st.excused; sA += st.absent;
-        return `<tr class="hover:bg-slate-50"><td class="px-4 py-3">${i + 1}</td><td class="px-4 py-3 font-semibold">${escapeHtml(cls.name)}</td><td class="px-4 py-3">${escapeHtml(cls.teacherName)}</td><td class="px-4 py-3">${escapeHtml(cls.teacherPhone)}</td><td class="px-4 py-3 text-center">${st.totalStudents}</td><td class="px-4 py-3 text-center text-emerald-700 font-semibold">${st.present}</td><td class="px-4 py-3 text-center text-amber-700 font-semibold">${st.late}</td><td class="px-4 py-3 text-center text-blue-700 font-semibold">${st.excused}</td><td class="px-4 py-3 text-center text-rose-700 font-semibold">${st.absent}</td><td class="px-4 py-3 text-center font-bold text-[#0f5132]">${st.rate}%</td><td class="px-4 py-3 text-right"><button onclick="appState.currentClassId='${cls.id}';switchTab('attendance');" class="px-2.5 py-1 rounded bg-emerald-50 text-[#0f5132] text-xs font-semibold">${isKm ? 'បើក' : 'Xem lớp'}</button></td></tr>`;
+        return `<tr class="hover:bg-slate-50"><td class="px-4 py-3">${i + 1}</td><td class="px-4 py-3 font-semibold">${escapeHtml(cls.name)}</td><td class="px-4 py-3">${escapeHtml(cls.teacherName)}</td><td class="px-4 py-3">${escapeHtml(cls.teacherPhone)}</td><td class="px-4 py-3 text-center">${st.totalStudents}</td><td class="px-4 py-3 text-center text-emerald-700 font-semibold">${st.present}</td><td class="px-4 py-3 text-center text-amber-700 font-semibold">${st.late}</td><td class="px-4 py-3 text-center text-blue-700 font-semibold">${st.excused}</td><td class="px-4 py-3 text-center text-rose-700 font-semibold">${st.absent}</td><td class="px-4 py-3 text-center font-bold text-[#0f5132]">${st.rate}%</td><td class="px-4 py-3 text-right"><button onclick="appState.currentClassId='${cls.id}';switchTab('attendance');" class="px-2.5 py-1.5 rounded bg-emerald-50 text-[#0f5132] text-xs font-semibold">${isKm ? 'បើក' : 'Xem lớp'}</button></td></tr>`;
       }).join('');
       document.getElementById('overviewTableBody').innerHTML = rows;
 
@@ -797,7 +822,7 @@
       const cards = isKm
         ? [['ថ្នាក់', sCls], ['សិស្ស/កុមារ', sSt], ['វត្តមាន', sP], ['យឺត', sL], ['ច្បាប់', sE], ['អត់ច្បាប់', sA], ['អត្រា', rate + '%']]
         : [['Tổng lớp', sCls], ['học sinh/ trẻ', sSt], ['Có mặt', sP], ['Đi muộn', sL], ['Vắng CP', sE], ['Vắng KP', sA], ['Tỷ lệ CC', rate + '%']];
-      document.getElementById('overviewCards').innerHTML = cards.map(([l, v]) => `<div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm"><div class="text-xs text-slate-500">${l}</div><div class="text-2xl font-bold text-[#0f5132] mt-1">${v}</div></div>`).join('');
+      document.getElementById('overviewCards').innerHTML = cards.map(([l, v]) => `<div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm"><div class="text-[11px] sm:text-xs text-slate-500">${l}</div><div class="text-xl sm:text-2xl font-bold text-[#0f5132] mt-1">${v}</div></div>`).join('');
     }
 
     function renderAttendance() {
@@ -849,13 +874,13 @@
         ].map(([st, lbl, col]) => {
           const active = rec.status === st;
           const dis = editable ? '' : 'disabled opacity-60 cursor-not-allowed';
-          return `<button ${dis} onclick="setAttendance('${s.id}','${st}')" class="px-2 py-1 rounded border text-xs font-medium ${active ? `bg-${col}-600 text-white border-${col}-600` : 'bg-white text-slate-700 border-slate-200'}">${lbl}</button>`;
+          return `<button ${dis} onclick="setAttendance('${s.id}','${st}')" class="px-2.5 py-1.5 rounded border text-xs font-medium ${active ? `bg-${col}-600 text-white border-${col}-600` : 'bg-white text-slate-700 border-slate-200'}">${lbl}</button>`;
         }).join('');
-        return `<tr><td class="px-4 py-3">${idx + 1}</td><td class="px-4 py-3 font-mono text-xs">${escapeHtml(s.code)}</td><td class="px-4 py-3 font-medium">${escapeHtml(s.name)}</td><td class="px-4 py-3">${escapeHtml(s.gender)}</td><td class="px-4 py-3"><div class="flex flex-wrap gap-1">${opts}</div></td><td class="px-4 py-3"><input ${editable ? '' : 'disabled'} value="${escapeHtml(rec.note)}" onchange="setAttendanceNote('${s.id}',this.value)" class="h-8 px-2 rounded border border-slate-200 text-xs w-full min-w-[130px]" /></td><td class="px-4 py-3 text-right"><button onclick="openDetailModal('${s.id}')" class="text-xs text-[#0f5132] font-semibold hover:underline">${isKm ? 'លម្អិត' : 'Chi tiết'}</button></td></tr>`;
+        return `<tr><td class="px-4 py-3">${idx + 1}</td><td class="px-4 py-3 font-mono text-xs">${escapeHtml(s.code)}</td><td class="px-4 py-3 font-medium">${escapeHtml(s.name)}</td><td class="px-4 py-3">${escapeHtml(s.gender)}</td><td class="px-4 py-3"><div class="flex flex-wrap gap-1">${opts}</div></td><td class="px-4 py-3"><input ${editable ? '' : 'disabled'} value="${escapeHtml(rec.note)}" onchange="setAttendanceNote('${s.id}',this.value)" class="h-9 px-2.5 rounded border border-slate-200 text-xs w-full min-w-[130px]" /></td><td class="px-4 py-3 text-right"><button onclick="openDetailModal('${s.id}')" class="text-xs text-[#0f5132] font-semibold hover:underline">${isKm ? 'លម្អិត' : 'Chi tiết'}</button></td></tr>`;
       }).join('');
 
       const cards = [[t('present'), p], [t('late'), l], [t('excused'), e], [t('absent'), a], [isKm ? 'សិស្ស/កុមារ' : 'học sinh/ trẻ', cls.students.length]];
-      document.getElementById('attendanceCards').innerHTML = cards.map(([lbl, val]) => `<div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm"><div class="text-xs text-slate-500">${lbl}</div><div class="text-2xl font-bold text-[#0f5132] mt-1">${val}</div></div>`).join('');
+      document.getElementById('attendanceCards').innerHTML = cards.map(([lbl, val]) => `<div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm"><div class="text-[11px] sm:text-xs text-slate-500">${lbl}</div><div class="text-xl sm:text-2xl font-bold text-[#0f5132] mt-1">${val}</div></div>`).join('');
     }
 
     async function setAttendance(stId, status) {
