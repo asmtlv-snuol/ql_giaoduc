@@ -704,12 +704,22 @@
       return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    function ensureTeacherInfoBarVisible() {
+      const infoBar = document.getElementById('teacherInfoBar');
+      if (!infoBar) return;
+      infoBar.style.display = 'flex';
+      infoBar.classList.remove('hidden');
+    }
+
     function switchTab(tab) {
       ['overview', 'attendance', 'students'].forEach(k => {
-        document.getElementById('tab-' + k).classList.toggle('hidden', k !== tab);
-        document.getElementById('tabBtn-' + k).classList.toggle('active', k === tab);
+        const sec = document.getElementById('tab-' + k);
+        const btn = document.getElementById('tabBtn-' + k);
+        if (sec) sec.classList.toggle('hidden', k !== tab);
+        if (btn) btn.classList.toggle('active', k === tab);
       });
       renderAll();
+      ensureTeacherInfoBarVisible();
     }
 
     function onChangeClass() {
@@ -727,6 +737,7 @@
       renderOverview();
       renderAttendance();
       renderStudents();
+      ensureTeacherInfoBarVisible();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -748,10 +759,13 @@
       const cls = getCurrentClass();
       document.getElementById('btnEditClass').classList.toggle('hidden', !canEditClass(cls));
       const infoBar = document.getElementById('teacherInfoBar');
-      infoBar.classList.remove('hidden');
-      infoBar.innerHTML = cls
-        ? `<span><b>${escapeHtml(cls.name)}</b></span><span>${escapeHtml(t('teacherLabel'))}: ${escapeHtml(cls.teacherName)}</span><span>${escapeHtml(t('phoneLabel'))}: ${escapeHtml(cls.teacherPhone)}</span><span>${cls.students.length} ${escapeHtml(t('studentUnit'))}</span>`
-        : '';
+      if (infoBar) {
+        infoBar.style.display = 'flex';
+        infoBar.classList.remove('hidden');
+        infoBar.innerHTML = cls
+          ? `<span><b>${escapeHtml(cls.name)}</b></span><span>${escapeHtml(t('teacherLabel'))}: ${escapeHtml(cls.teacherName)}</span><span>${escapeHtml(t('phoneLabel'))}: ${escapeHtml(cls.teacherPhone)}</span><span>${cls.students.length} ${escapeHtml(t('studentUnit'))}</span>`
+          : '';
+      }
       document.getElementById('attendanceDate').value = appState.currentDate || todayISO();
     }
 
