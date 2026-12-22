@@ -25,6 +25,13 @@
       background-color: var(--agri-bg);
       color: #1e293b;
     }
+    .thaco-wordmark {
+      font-family: Cambria, "Hoefler Text", Utopia, "Liberation Serif", "Times New Roman", serif;
+      color: rgb(0, 105, 43);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
     .agri-header {
       background: linear-gradient(120deg, #0b3d26 0%, #0f5132 58%, #166534 100%);
       border-bottom: 3px solid var(--agri-gold);
@@ -81,13 +88,18 @@
       justify-content: center;
       width: 44px;
       height: 34px;
-      border: 2px solid transparent;
-      transition: all 0.15s ease;
+      border: none;
+      opacity: 0.38;
+      filter: saturate(0.55);
+      transform: scale(0.94);
+      transition: all 0.16s ease;
     }
+    .flag-btn:hover { opacity: 0.72; }
     .flag-btn.active {
-      border-color: #d4a017;
-      box-shadow: inset 0 0 0 1px #ffffff;
+      opacity: 1;
+      filter: saturate(1.12) brightness(1.06);
       transform: scale(1.03);
+      background: rgba(255, 255, 255, 0.14);
     }
     @media print {
       .no-print { display: none !important; }
@@ -102,17 +114,12 @@
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-emerald-900/15">
       <div class="px-6 py-5 bg-[#0f5132] text-white flex items-center justify-between gap-3 border-b-2 border-[#d4a017]">
         <div class="min-w-0">
-          <div class="inline-flex items-center bg-white rounded-md px-2 py-1 shadow-sm">
-            <svg viewBox="0 0 360 56" class="h-5 w-auto" aria-label="THACO AGRI">
-              <text x="0" y="42" font-family="Be Vietnam Pro, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="1" fill="#14532d">THACO</text>
-              <text x="166" y="42" font-family="Be Vietnam Pro, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="1" fill="#14532d">A</text>
-              <path d="M225 10 H255 L244 21 H225 C216 21 212 25 212 33 C212 41 216 45 225 45 H238 L238 33 H226 L234 25 H254 V46 C246 50 236 52 224 52 C205 52 196 44 196 31 C196 18 206 10 225 10 Z" fill="#65a30d" />
-              <text x="260" y="42" font-family="Be Vietnam Pro, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="1" fill="#14532d">GRI</text>
-            </svg>
+          <div class="inline-flex items-center bg-white rounded-md px-2.5 py-1 shadow-sm">
+            <span class="thaco-wordmark text-sm sm:text-base">THACO AGRI</span>
           </div>
           <h2 id="loginTitle" class="text-sm font-bold mt-2 leading-snug">Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol</h2>
         </div>
-        <div class="inline-flex rounded-lg overflow-hidden border border-white/30 bg-black/20 shrink-0">
+        <div class="inline-flex rounded-lg overflow-hidden border border-white/25 bg-black/20 shrink-0">
           <button type="button" onclick="setLang('vi')" id="loginLangVi" class="flag-btn active" title="Tiếng Việt" aria-label="Tiếng Việt">
             <svg viewBox="0 0 30 20" class="w-7 h-5 rounded-[2px]">
               <rect width="30" height="20" fill="#da251d" />
@@ -156,13 +163,8 @@
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="inline-flex items-center bg-white rounded-md px-2 py-1 shadow-sm shrink-0">
-                <svg viewBox="0 0 360 56" class="h-5 w-auto" aria-label="THACO AGRI">
-                  <text x="0" y="42" font-family="Be Vietnam Pro, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="1" fill="#14532d">THACO</text>
-                  <text x="166" y="42" font-family="Be Vietnam Pro, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="1" fill="#14532d">A</text>
-                  <path d="M225 10 H255 L244 21 H225 C216 21 212 25 212 33 C212 41 216 45 225 45 H238 L238 33 H226 L234 25 H254 V46 C246 50 236 52 224 52 C205 52 196 44 196 31 C196 18 206 10 225 10 Z" fill="#65a30d" />
-                  <text x="260" y="42" font-family="Be Vietnam Pro, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="1" fill="#14532d">GRI</text>
-                </svg>
+              <span class="inline-flex items-center bg-white rounded-md px-2.5 py-1 shadow-sm shrink-0">
+                <span class="thaco-wordmark text-sm sm:text-base">THACO AGRI</span>
               </span>
               <h1 id="appTitle" class="text-base sm:text-lg font-bold tracking-tight">Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol</h1>
               <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/15 text-white">
@@ -175,7 +177,7 @@
 
           <div class="flex flex-wrap items-center gap-2">
             <!-- Nút quốc kỳ chuyển đổi ngôn ngữ -->
-            <div class="inline-flex rounded-lg overflow-hidden border border-white/35 bg-black/20">
+            <div class="inline-flex rounded-lg overflow-hidden border border-white/25 bg-black/20">
               <button type="button" id="langBtnVi" onclick="setLang('vi')" class="flag-btn active" title="Tiếng Việt" aria-label="Tiếng Việt">
                 <svg viewBox="0 0 30 20" class="w-7 h-5 rounded-[2px]">
                   <rect width="30" height="20" fill="#da251d" />
@@ -745,7 +747,9 @@
 
       const cls = getCurrentClass();
       document.getElementById('btnEditClass').classList.toggle('hidden', !canEditClass(cls));
-      document.getElementById('teacherInfoBar').innerHTML = cls
+      const infoBar = document.getElementById('teacherInfoBar');
+      infoBar.classList.remove('hidden');
+      infoBar.innerHTML = cls
         ? `<span><b>${escapeHtml(cls.name)}</b></span><span>${escapeHtml(t('teacherLabel'))}: ${escapeHtml(cls.teacherName)}</span><span>${escapeHtml(t('phoneLabel'))}: ${escapeHtml(cls.teacherPhone)}</span><span>${cls.students.length} ${escapeHtml(t('studentUnit'))}</span>`
         : '';
       document.getElementById('attendanceDate').value = appState.currentDate || todayISO();
