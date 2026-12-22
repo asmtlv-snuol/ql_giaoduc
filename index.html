@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="km">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quản Lý Điểm Danh Lớp Học</title>
+  <title>ការគ្រប់គ្រងវត្តមានថ្នាក់រៀន | Quản Lý Điểm Danh Lớp Học</title>
+  <!-- Google Fonts: Noto Sans Khmer -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
@@ -13,9 +17,37 @@
   <!-- Supabase SDK v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .tab-btn.active { color: #4f46e5; border-bottom-color: #4f46e5; font-weight: 600; }
-    .tab-btn { border-bottom: 2px solid transparent; }
+    body {
+      font-family: "Noto Sans Khmer", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.05rem;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+      background-color: #f8fafc;
+      color: #334155;
+      font-weight: 600;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover {
+      background-color: #eef2ff;
+      border-color: #818cf8;
+      color: #3730a3;
+      transform: translateY(-1px);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+      border-color: #4338ca;
+      color: #ffffff;
+      box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.45);
+    }
+    .tab-btn.active i {
+      color: #ffffff;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
@@ -31,55 +63,59 @@
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-lg font-bold text-slate-900 leading-tight">Quản Lý Điểm Danh Lớp Học</h1>
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+                ការគ្រប់គ្រងវត្តមានថ្នាក់រៀន / Quản Lý Điểm Danh Lớp Học
+              </h1>
               <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
                 <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                <span>Đang khởi tạo...</span>
+                <span>កំពុងចាប់ផ្តើម... / Đang khởi tạo...</span>
               </span>
             </div>
-            <p class="text-xs text-slate-500">Theo dõi chuyên cần, hồ sơ học sinh &amp; thống kê toàn trường</p>
+            <p class="text-xs text-slate-500">
+              តាមដានវត្តមាន ប្រវត្តិរូបសិស្ស និងស្ថិតិទូទាំងតំបន់ស្នួល / Theo dõi chuyên cần, hồ sơ học sinh &amp; thống kê toàn khu liên hợp Snuol
+            </p>
           </div>
         </div>
 
         <!-- Class Controls & Backup -->
         <div class="flex flex-wrap items-center gap-2">
           <select id="classSelect" onchange="onChangeClass()" class="h-9 px-3 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 min-w-[160px]"></select>
-          <button onclick="openClassModal('create')" class="h-9 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium inline-flex items-center gap-1.5 transition">
-            <i data-lucide="plus" class="w-4 h-4"></i> Tạo lớp
+          <button onclick="openClassModal('create')" class="h-9 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> បង្កើតថ្នាក់ / Tạo lớp
           </button>
-          <button onclick="openClassModal('edit')" class="h-9 px-3 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-sm font-medium inline-flex items-center gap-1.5 transition">
-            <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Sửa lớp
+          <button onclick="openClassModal('edit')" class="h-9 px-3 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 transition">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i> កែប្រែថ្នាក់ / Sửa lớp
           </button>
-          <button onclick="deleteCurrentClass()" class="h-9 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-medium inline-flex items-center gap-1.5 transition">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xóa lớp
+          <button onclick="deleteCurrentClass()" class="h-9 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> លុបថ្នាក់ / Xóa lớp
           </button>
           <div class="h-6 w-px bg-slate-200 mx-1 hidden sm:block"></div>
-          <button onclick="syncFromCloud(true)" title="Tải lại dữ liệu mới nhất từ Supabase" class="h-9 px-3 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-sm font-medium inline-flex items-center gap-1.5 transition">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Đồng bộ
+          <button onclick="syncFromCloud(true)" title="ទាញទិន្នន័យថ្មីពី Supabase / Tải lại dữ liệu mới nhất từ Supabase" class="h-9 px-3 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> ធ្វើសមកាលកម្ម / Đồng bộ
           </button>
-          <button onclick="exportBackupJSON()" class="h-9 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium inline-flex items-center gap-1.5 transition">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i> Sao lưu (.json)
+          <button onclick="exportBackupJSON()" class="h-9 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> បម្រុងទុក / Sao lưu (.json)
           </button>
-          <label class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer transition">
-            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Khôi phục
+          <label class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> ស្តារឡើងវិញ / Khôi phục
             <input type="file" id="restoreFileInput" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
           </label>
         </div>
       </div>
 
       <!-- Teacher Info Bar -->
-      <div id="teacherInfoBar" class="mt-2 text-xs text-slate-600 flex flex-wrap items-center gap-x-4 gap-y-1"></div>
+      <div id="teacherInfoBar" class="mt-2.5 text-xs text-slate-600 flex flex-wrap items-center gap-x-4 gap-y-1"></div>
 
       <!-- Tabs (Default: Thống kê chung) -->
-      <nav class="flex gap-6 mt-3 -mb-px overflow-x-auto">
-        <button id="tabBtn-overview" onclick="switchTab('overview')" class="tab-btn active pb-2.5 text-sm inline-flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-indigo-600">
-          <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Thống kê chung
+      <nav class="flex flex-wrap gap-2.5 mt-3 pt-2.5 border-t border-slate-100">
+        <button id="tabBtn-overview" onclick="switchTab('overview')" class="tab-btn active text-xs sm:text-sm">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i> ស្ថិតិរួម / Thống kê chung
         </button>
-        <button id="tabBtn-attendance" onclick="switchTab('attendance')" class="tab-btn pb-2.5 text-sm inline-flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-indigo-600">
-          <i data-lucide="check-square" class="w-4 h-4"></i> Điểm danh
+        <button id="tabBtn-attendance" onclick="switchTab('attendance')" class="tab-btn text-xs sm:text-sm">
+          <i data-lucide="check-square" class="w-4 h-4"></i> វត្តមាន / Điểm danh
         </button>
-        <button id="tabBtn-students" onclick="switchTab('students')" class="tab-btn pb-2.5 text-sm inline-flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-indigo-600">
-          <i data-lucide="users" class="w-4 h-4"></i> Danh sách học sinh
+        <button id="tabBtn-students" onclick="switchTab('students')" class="tab-btn text-xs sm:text-sm">
+          <i data-lucide="users" class="w-4 h-4"></i> បញ្ជីសិស្ស / Danh sách học sinh
         </button>
       </nav>
     </div>
@@ -91,16 +127,16 @@
     <section id="tab-overview" class="space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
         <div>
-          <h2 class="text-base font-bold text-slate-900">Thống kê chuyên cần toàn trường</h2>
-          <p class="text-xs text-slate-500">Tổng hợp số liệu chuyên cần theo từng lớp và giáo viên chủ nhiệm</p>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">ស្ថិតិវត្តមានទូទាំងតំបន់ស្នួល / Thống kê chuyên cần toàn khu liên hợp Snuol</h2>
+          <p class="text-xs text-slate-500">សង្ខេបទិន្នន័យវត្តមានតាមថ្នាក់ និងគ្រូបន្ទុកថ្នាក់ / Tổng hợp số liệu chuyên cần theo từng lớp và GVCN</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <select id="overviewFilter" onchange="renderOverview()" class="h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="currentDate">Theo ngày đang chọn</option>
-            <option value="allDates">Tất cả các ngày đã điểm danh</option>
+          <select id="overviewFilter" onchange="renderOverview()" class="h-9 px-3 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="currentDate">តាមថ្ងៃដែលបានជ្រើស / Theo ngày đang chọn</option>
+            <option value="allDates">គ្រប់ថ្ងៃទាំងអស់ / Tất cả các ngày đã điểm danh</option>
           </select>
-          <button onclick="exportOverviewCSV()" class="h-9 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 inline-flex items-center gap-1.5">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> Xuất CSV thống kê chung
+          <button onclick="exportOverviewCSV()" class="h-9 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 inline-flex items-center gap-1.5">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> នាំចេញ CSV ស្ថិតិរួម / Xuất CSV thống kê chung
           </button>
         </div>
       </div>
@@ -109,23 +145,23 @@
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-5 py-3.5 border-b border-slate-100">
-          <h3 class="text-sm font-bold text-slate-800">Thống kê chuyên cần từng lớp</h3>
+          <h3 class="text-sm font-bold text-slate-800">ស្ថិតិវត្តមានតាមថ្នាក់នីមួយៗ / Thống kê chuyên cần từng lớp</h3>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b border-slate-200">
               <tr>
-                <th class="px-4 py-3">STT</th>
-                <th class="px-4 py-3">Tên lớp</th>
-                <th class="px-4 py-3">GVCN</th>
-                <th class="px-4 py-3">SĐT</th>
-                <th class="px-4 py-3 text-center">Sĩ số</th>
-                <th class="px-4 py-3 text-center text-emerald-700">Có mặt</th>
-                <th class="px-4 py-3 text-center text-amber-700">Đi muộn</th>
-                <th class="px-4 py-3 text-center text-blue-700">Vắng CP</th>
-                <th class="px-4 py-3 text-center text-rose-700">Vắng KP</th>
-                <th class="px-4 py-3 text-center text-indigo-700">Tỷ lệ %</th>
-                <th class="px-4 py-3 text-right">Thao tác</th>
+                <th class="px-4 py-3">ល.រ<br><span class="font-normal">STT</span></th>
+                <th class="px-4 py-3">ឈ្មោះថ្នាក់<br><span class="font-normal">Tên lớp</span></th>
+                <th class="px-4 py-3">គ្រូបន្ទុកថ្នាក់<br><span class="font-normal">GVCN</span></th>
+                <th class="px-4 py-3">លេខទូរស័ព្ទ<br><span class="font-normal">SĐT</span></th>
+                <th class="px-4 py-3 text-center">ចំនួនសិស្ស<br><span class="font-normal">Sĩ số</span></th>
+                <th class="px-4 py-3 text-center text-emerald-700">មានវត្តមាន<br><span class="font-normal">Có mặt</span></th>
+                <th class="px-4 py-3 text-center text-amber-700">មកយឺត<br><span class="font-normal">Đi muộn</span></th>
+                <th class="px-4 py-3 text-center text-blue-700">អវត្តមានមានច្បាប់<br><span class="font-normal">Vắng CP</span></th>
+                <th class="px-4 py-3 text-center text-rose-700">អវត្តមានអត់ច្បាប់<br><span class="font-normal">Vắng KP</span></th>
+                <th class="px-4 py-3 text-center text-indigo-700">ភាគរយ<br><span class="font-normal">Tỷ lệ %</span></th>
+                <th class="px-4 py-3 text-right">សកម្មភាព<br><span class="font-normal">Thao tác</span></th>
               </tr>
             </thead>
             <tbody id="overviewTableBody" class="divide-y divide-slate-100"></tbody>
@@ -138,14 +174,14 @@
     <section id="tab-attendance" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
         <div class="flex flex-wrap items-center gap-3">
-          <label class="text-sm font-medium text-slate-700">Ngày điểm danh:</label>
+          <label class="text-xs sm:text-sm font-medium text-slate-700">ថ្ងៃស្រង់វត្តមាន / Ngày điểm danh:</label>
           <input type="date" id="attendanceDate" onchange="onChangeDate()" class="h-9 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button onclick="markAllPresent()" class="h-9 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-sm font-medium">
-            Đánh dấu tất cả Có mặt
+          <button onclick="markAllPresent()" class="h-9 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-medium">
+            សម្គាល់ទាំងអស់មានវត្តមាន / Tất cả Có mặt
           </button>
         </div>
-        <button onclick="exportAttendanceCSV()" class="h-9 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 inline-flex items-center gap-1.5">
-          <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> Xuất CSV điểm danh ngày
+        <button onclick="exportAttendanceCSV()" class="h-9 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 inline-flex items-center gap-1.5">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> នាំចេញ CSV វត្តមានប្រចាំថ្ងៃ / Xuất CSV điểm danh ngày
         </button>
       </div>
 
@@ -153,16 +189,16 @@
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b border-slate-200">
               <tr>
-                <th class="px-4 py-3">STT</th>
-                <th class="px-4 py-3">Mã HS</th>
-                <th class="px-4 py-3">Họ và tên</th>
-                <th class="px-4 py-3">Giới tính</th>
-                <th class="px-4 py-3">Trạng thái điểm danh</th>
-                <th class="px-4 py-3">Ghi chú</th>
-                <th class="px-4 py-3 text-right">Chi tiết</th>
+                <th class="px-4 py-3">ល.រ<br><span class="font-normal">STT</span></th>
+                <th class="px-4 py-3">អត្តលេខ<br><span class="font-normal">Mã HS</span></th>
+                <th class="px-4 py-3">គោត្តនាម និងនាម<br><span class="font-normal">Họ và tên</span></th>
+                <th class="px-4 py-3">ភេទ<br><span class="font-normal">Giới tính</span></th>
+                <th class="px-4 py-3">ស្ថានភាពវត្តមាន<br><span class="font-normal">Trạng thái điểm danh</span></th>
+                <th class="px-4 py-3">កំណត់សម្គាល់<br><span class="font-normal">Ghi chú</span></th>
+                <th class="px-4 py-3 text-right">លម្អិត<br><span class="font-normal">Chi tiết</span></th>
               </tr>
             </thead>
             <tbody id="attendanceTableBody" class="divide-y divide-slate-100"></tbody>
@@ -175,38 +211,38 @@
     <section id="tab-students" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 shadow-sm">
         <div>
-          <h2 class="text-base font-bold text-slate-900">Danh sách học sinh</h2>
-          <p class="text-xs text-slate-500">Quản lý đầy đủ 9 trường thông tin bắt buộc (Giới tính: ប Nam / ស Nữ)</p>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">បញ្ជីឈ្មោះសិស្ស / Danh sách học sinh</h2>
+          <p class="text-xs text-slate-500">គ្រប់គ្រងព័ត៌មានចាំបាច់ទាំង ៩ ចំណុច / Quản lý đầy đủ 9 trường bắt buộc (ភេទ / Giới tính: ប Nam / ស Nữ)</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="openStudentModal('create')" class="h-9 px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium inline-flex items-center gap-1.5">
-            <i data-lucide="user-plus" class="w-4 h-4"></i> Thêm học sinh
+          <button onclick="openStudentModal('create')" class="h-9 px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
+            <i data-lucide="user-plus" class="w-4 h-4"></i> បន្ថែមសិស្ស / Thêm học sinh
           </button>
-          <button onclick="downloadExcelTemplate()" class="h-9 px-3.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-sm font-medium inline-flex items-center gap-1.5">
-            <i data-lucide="download" class="w-4 h-4"></i> Tải file Excel mẫu
+          <button onclick="downloadExcelTemplate()" class="h-9 px-3.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i> ទាញយកគំរូ Excel / Tải file Excel mẫu
           </button>
-          <label class="h-9 px-3.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="upload" class="w-4 h-4"></i> Nhập từ Excel
+          <label class="h-9 px-3.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-4 h-4"></i> នាំចូលពី Excel / Nhập từ Excel
             <input type="file" id="excelImportInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImport(event)" />
           </label>
-          <button onclick="exportStudentsCSV()" class="h-9 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 inline-flex items-center gap-1.5">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> Xuất CSV danh sách
+          <button onclick="exportStudentsCSV()" class="h-9 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 inline-flex items-center gap-1.5">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> នាំចេញ CSV បញ្ជី / Xuất CSV danh sách
           </button>
         </div>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b border-slate-200">
               <tr>
-                <th class="px-4 py-3">STT</th>
-                <th class="px-4 py-3">Mã HS</th>
-                <th class="px-4 py-3">Họ và tên</th>
-                <th class="px-4 py-3">Ngày sinh</th>
-                <th class="px-4 py-3">Giới tính</th>
-                <th class="px-4 py-3">SĐT khẩn cấp</th>
-                <th class="px-4 py-3 text-right">Thao tác</th>
+                <th class="px-4 py-3">ល.រ<br><span class="font-normal">STT</span></th>
+                <th class="px-4 py-3">អត្តលេខ<br><span class="font-normal">Mã HS</span></th>
+                <th class="px-4 py-3">គោត្តនាម និងនាម<br><span class="font-normal">Họ và tên</span></th>
+                <th class="px-4 py-3">ថ្ងៃខែឆ្នាំកំណើត<br><span class="font-normal">Ngày sinh</span></th>
+                <th class="px-4 py-3">ភេទ<br><span class="font-normal">Giới tính</span></th>
+                <th class="px-4 py-3">លេខទូរស័ព្ទបន្ទាន់<br><span class="font-normal">SĐT khẩn cấp</span></th>
+                <th class="px-4 py-3 text-right">សកម្មភាព<br><span class="font-normal">Thao tác</span></th>
               </tr>
             </thead>
             <tbody id="studentsTableBody" class="divide-y divide-slate-100"></tbody>
@@ -220,25 +256,25 @@
   <div id="classModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 id="classModalTitle" class="text-base font-bold text-slate-900">Tạo lớp học mới</h3>
+        <h3 id="classModalTitle" class="text-sm sm:text-base font-bold text-slate-900">បង្កើតថ្នាក់រៀនថ្មី / Tạo lớp học mới</h3>
         <button onclick="closeClassModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="saveClass(event)" class="p-5 space-y-4">
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Tên lớp <span class="text-rose-500">*</span></label>
-          <input id="classNameInput" type="text" required placeholder="VD: Lớp 12A1" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">ឈ្មោះថ្នាក់ / Tên lớp <span class="text-rose-500">*</span></label>
+          <input id="classNameInput" type="text" required placeholder="ឧ. BP1-K1 / VD: Lớp 12A1" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Họ và tên giáo viên <span class="text-rose-500">*</span></label>
-          <input id="teacherNameInput" type="text" required placeholder="VD: Nguyễn Thị Hương" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">គោត្តនាម និងនាមគ្រូ / Họ và tên giáo viên <span class="text-rose-500">*</span></label>
+          <input id="teacherNameInput" type="text" required placeholder="ឧ. Chhang Savet / VD: Nguyễn Thị Hương" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Số điện thoại <span class="text-rose-500">*</span></label>
-          <input id="teacherPhoneInput" type="tel" required placeholder="VD: 0912345678" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">លេខទូរស័ព្ទ / Số điện thoại <span class="text-rose-500">*</span></label>
+          <input id="teacherPhoneInput" type="tel" required placeholder="9–12 ខ្ទង់ / 9–12 chữ số" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeClassModal()" class="h-9 px-4 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Hủy</button>
-          <button type="submit" class="h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">Lưu lớp học</button>
+          <button type="button" onclick="closeClassModal()" class="h-9 px-4 rounded-lg border border-slate-300 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50">បោះបង់ / Hủy</button>
+          <button type="submit" class="h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium">រក្សាទុក / Lưu lớp học</button>
         </div>
       </form>
     </div>
@@ -248,54 +284,54 @@
   <div id="studentModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-        <h3 id="studentModalTitle" class="text-base font-bold text-slate-900">Thêm học sinh mới</h3>
+        <h3 id="studentModalTitle" class="text-sm sm:text-base font-bold text-slate-900">បន្ថែមសិស្សថ្មី / Thêm học sinh mới</h3>
         <button onclick="closeStudentModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="saveStudent(event)" class="p-5 overflow-y-auto space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">1. Họ và tên Học sinh/trẻ <span class="text-rose-500">*</span></label>
+            <label class="block text-xs font-medium text-slate-700 mb-1">1. គោត្តនាម និងនាមសិស្ស / Họ và tên Học sinh/trẻ <span class="text-rose-500">*</span></label>
             <input id="stName" type="text" required class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">2. Ngày sinh <span class="text-rose-500">*</span></label>
+            <label class="block text-xs font-medium text-slate-700 mb-1">2. ថ្ងៃខែឆ្នាំកំណើត / Ngày sinh <span class="text-rose-500">*</span></label>
             <input id="stDob" type="date" required class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">3. Giới tính <span class="text-rose-500">*</span></label>
+            <label class="block text-xs font-medium text-slate-700 mb-1">3. ភេទ / Giới tính <span class="text-rose-500">*</span></label>
             <select id="stGender" required class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white">
               <option value="ប Nam">ប Nam</option>
               <option value="ស Nữ">ស Nữ</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">4. Mã số học sinh <span class="text-rose-500">*</span></label>
+            <label class="block text-xs font-medium text-slate-700 mb-1">4. អត្តលេខសិស្ស / Mã số học sinh <span class="text-rose-500">*</span></label>
             <input id="stCode" type="text" required class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">5. Họ và tên cha <span class="text-rose-500">*</span></label>
+            <label class="block text-xs font-medium text-slate-700 mb-1">5. គោត្តនាម និងនាមឪពុក / Họ và tên cha <span class="text-rose-500">*</span></label>
             <input id="stFatherName" type="text" required class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">6. Đơn vị làm việc cha <span class="text-rose-500">*</span></label>
+            <label class="block text-xs font-medium text-slate-700 mb-1">6. អង្គភាពការងារឪពុក / Đơn vị làm việc cha <span class="text-rose-500">*</span></label>
             <input id="stFatherWork" type="text" required class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">7. Họ và tên mẹ <span class="text-rose-500">*</span></label>
+            <label class="block text-xs font-medium text-slate-700 mb-1">7. គោត្តនាម និងនាមម្តាយ / Họ và tên mẹ <span class="text-rose-500">*</span></label>
             <input id="stMotherName" type="text" required class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">8. Đơn vị làm việc mẹ <span class="text-rose-500">*</span></label>
+            <label class="block text-xs font-medium text-slate-700 mb-1">8. អង្គភាពការងារម្តាយ / Đơn vị làm việc mẹ <span class="text-rose-500">*</span></label>
             <input id="stMotherWork" type="text" required class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" />
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-medium text-slate-700 mb-1">9. Số điện thoại liên lạc khẩn cấp <span class="text-rose-500">*</span></label>
-            <input id="stPhone" type="tel" required placeholder="9–12 chữ số" class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" />
+            <label class="block text-xs font-medium text-slate-700 mb-1">9. លេខទូរស័ព្ទទំនាក់ទំនងបន្ទាន់ / Số điện thoại liên lạc khẩn cấp <span class="text-rose-500">*</span></label>
+            <input id="stPhone" type="tel" required placeholder="9–12 ខ្ទង់ / 9–12 chữ số" class="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-          <button type="button" onclick="closeStudentModal()" class="h-9 px-4 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Hủy</button>
-          <button type="submit" class="h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">Lưu học sinh</button>
+          <button type="button" onclick="closeStudentModal()" class="h-9 px-4 rounded-lg border border-slate-300 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50">បោះបង់ / Hủy</button>
+          <button type="submit" class="h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium">រក្សាទុក / Lưu học sinh</button>
         </div>
       </form>
     </div>
@@ -305,10 +341,10 @@
   <div id="detailModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Hồ sơ chi tiết học sinh</h3>
+        <h3 class="text-sm sm:text-base font-bold text-slate-900">ព័ត៌មានលម្អិតសិស្ស / Hồ sơ chi tiết học sinh</h3>
         <button onclick="document.getElementById('detailModal').classList.add('hidden');document.getElementById('detailModal').classList.remove('flex');" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div id="detailModalBody" class="p-5 space-y-2 text-sm"></div>
+      <div id="detailModalBody" class="p-5 space-y-2 text-xs sm:text-sm"></div>
     </div>
   </div>
 
@@ -317,7 +353,7 @@
     <div class="bg-white rounded-2xl max-w-4xl w-full shadow-xl overflow-hidden max-h-[85vh] flex flex-col">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div>
-          <h3 class="text-base font-bold text-slate-900">Xem trước dữ liệu nhập từ Excel</h3>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">មើលជាមុនទិន្នន័យ Excel / Xem trước dữ liệu nhập từ Excel</h3>
           <p id="importPreviewSummary" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
         <button onclick="closeImportPreview()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -326,21 +362,21 @@
         <table class="w-full text-xs text-left">
           <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 sticky top-0">
             <tr>
-              <th class="px-3 py-2">Dòng</th>
-              <th class="px-3 py-2">Mã HS</th>
-              <th class="px-3 py-2">Họ tên</th>
-              <th class="px-3 py-2">Ngày sinh</th>
-              <th class="px-3 py-2">Giới tính</th>
-              <th class="px-3 py-2">SĐT khẩn cấp</th>
-              <th class="px-3 py-2">Trạng thái</th>
+              <th class="px-3 py-2">ជួរ / Dòng</th>
+              <th class="px-3 py-2">អត្តលេខ / Mã HS</th>
+              <th class="px-3 py-2">ឈ្មោះ / Họ tên</th>
+              <th class="px-3 py-2">ថ្ងៃកំណើត / Ngày sinh</th>
+              <th class="px-3 py-2">ភេទ / Giới tính</th>
+              <th class="px-3 py-2">ទូរស័ព្ទ / SĐT</th>
+              <th class="px-3 py-2">ស្ថានភាព / Trạng thái</th>
             </tr>
           </thead>
           <tbody id="importPreviewBody" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
       <div class="px-5 py-3.5 border-t border-slate-100 flex justify-end gap-2 shrink-0">
-        <button onclick="closeImportPreview()" class="h-9 px-4 rounded-lg border border-slate-300 text-sm font-medium text-slate-700">Hủy</button>
-        <button id="confirmImportBtn" onclick="confirmExcelImport()" class="h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">Xác nhận nhập dòng hợp lệ</button>
+        <button onclick="closeImportPreview()" class="h-9 px-4 rounded-lg border border-slate-300 text-xs sm:text-sm font-medium text-slate-700">បោះបង់ / Hủy</button>
+        <button id="confirmImportBtn" onclick="confirmExcelImport()" class="h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium">បញ្ជាក់ការនាំចូល / Xác nhận nhập dòng hợp lệ</button>
       </div>
     </div>
   </div>
@@ -446,10 +482,10 @@
     async function saveToSupabase() {
       saveLocalBackup();
       if (!supabaseClient) {
-        setSyncBadge('offline', 'Chế độ cục bộ (Offline)');
+        setSyncBadge('offline', 'ម៉ូដក្រៅបណ្តាញ / Chế độ cục bộ (Offline)');
         return false;
       }
-      setSyncBadge('syncing', 'Đang lưu đám mây...');
+      setSyncBadge('syncing', 'កំពុងរក្សាទុក... / Đang lưu đám mây...');
       try {
         const { error } = await supabaseClient
           .from('attendance_app_state')
@@ -459,32 +495,31 @@
             updated_at: new Date().toISOString()
           });
         if (error) throw error;
-        setSyncBadge('cloud', 'Đã lưu đám mây');
+        setSyncBadge('cloud', 'បានរក្សាទុកលើពពក / Đã lưu đám mây');
         return true;
       } catch (err) {
         console.error('Lỗi lưu Supabase:', err);
-        setSyncBadge('offline', 'Lỗi lưu đám mây (đã lưu máy)');
+        setSyncBadge('offline', 'រក្សាទុកលើម៉ាស៊ីន / Lỗi lưu đám mây (đã lưu máy)');
         return false;
       }
     }
 
     async function syncFromCloud(showAlert = false) {
       if (!supabaseClient) {
-        setSyncBadge('offline', 'Chế độ cục bộ (Offline)');
+        setSyncBadge('offline', 'ម៉ូដក្រៅបណ្តាញ / Chế độ cục bộ (Offline)');
         return;
       }
-      setSyncBadge('syncing', 'Đang đồng bộ...');
+      setSyncBadge('syncing', 'កំពុងធ្វើសមកាលកម្ម... / Đang đồng bộ...');
       try {
         const cloudData = await loadFromSupabase();
         if (cloudData && Array.isArray(cloudData.classes) && cloudData.classes.length > 0) {
           appState = cloudData;
           if (!appState.currentDate) appState.currentDate = todayISO();
           saveLocalBackup();
-          setSyncBadge('cloud', 'Đã lưu đám mây');
+          setSyncBadge('cloud', 'បានរក្សាទុកលើពពក / Đã lưu đám mây');
           renderAll();
-          if (showAlert) alert('Đã đồng bộ dữ liệu mới nhất từ Supabase!');
+          if (showAlert) alert('បានធ្វើសមកាលកម្មទិន្នន័យថ្មីពី Supabase! / Đã đồng bộ dữ liệu mới nhất từ Supabase!');
         } else {
-          // Bảng trên cloud đang trống -> đẩy dữ liệu mẫu lên
           await saveToSupabase();
           renderAll();
         }
@@ -492,9 +527,9 @@
         console.error('Lỗi tải Supabase:', err);
         const backup = loadLocalBackup();
         if (backup) appState = backup;
-        setSyncBadge('offline', 'Chế độ cục bộ (Offline)');
+        setSyncBadge('offline', 'ម៉ូដក្រៅបណ្តាញ / Chế độ cục bộ (Offline)');
         renderAll();
-        if (showAlert) alert('Không kết nối được Supabase. Vui lòng kiểm tra mạng hoặc cấu hình RLS.');
+        if (showAlert) alert('មិនអាចភ្ជាប់ Supabase បានទេ។ / Không kết nối được Supabase. Vui lòng kiểm tra mạng hoặc cấu hình RLS.');
       }
     }
 
@@ -547,13 +582,13 @@
       const bar = document.getElementById('teacherInfoBar');
       if (cls) {
         bar.innerHTML = `
-          <span><strong>Lớp đang chọn:</strong> ${escapeHtml(cls.name)}</span>
-          <span><strong>GVCN:</strong> ${escapeHtml(cls.teacherName)}</span>
-          <span><strong>SĐT:</strong> ${escapeHtml(cls.teacherPhone)}</span>
-          <span><strong>Sĩ số:</strong> ${cls.students.length} học sinh</span>
+          <span><strong>ថ្នាក់ដែលបានជ្រើស / Lớp đang chọn:</strong> ${escapeHtml(cls.name)}</span>
+          <span><strong>គ្រូបន្ទុកថ្នាក់ / GVCN:</strong> ${escapeHtml(cls.teacherName)}</span>
+          <span><strong>លេខទូរស័ព្ទ / SĐT:</strong> ${escapeHtml(cls.teacherPhone)}</span>
+          <span><strong>ចំនួនសិស្ស / Sĩ số:</strong> ${cls.students.length} នាក់ / học sinh</span>
         `;
       } else {
-        bar.innerHTML = '<span>Chưa có lớp học nào. Hãy bấm "Tạo lớp" để bắt đầu.</span>';
+        bar.innerHTML = '<span>មិនទាន់មានថ្នាក់រៀនទេ។ សូមចុច "បង្កើតថ្នាក់" / Chưa có lớp học nào. Hãy bấm "Tạo lớp" để bắt đầu.</span>';
       }
       document.getElementById('attendanceDate').value = appState.currentDate || todayISO();
     }
@@ -571,13 +606,13 @@
 
       if (mode === 'edit') {
         const cls = getCurrentClass();
-        if (!cls) return alert('Chưa có lớp để sửa.');
-        title.textContent = 'Cập nhật thông tin lớp học';
+        if (!cls) return alert('មិនទាន់មានថ្នាក់ដើម្បីកែប្រែទេ។ / Chưa có lớp để sửa.');
+        title.textContent = 'កែប្រែព័ត៌មានថ្នាក់រៀន / Cập nhật thông tin lớp học';
         nameInput.value = cls.name;
         tNameInput.value = cls.teacherName;
         tPhoneInput.value = cls.teacherPhone;
       } else {
-        title.textContent = 'Tạo lớp học mới';
+        title.textContent = 'បង្កើតថ្នាក់រៀនថ្មី / Tạo lớp học mới';
         nameInput.value = '';
         tNameInput.value = '';
         tPhoneInput.value = '';
@@ -600,7 +635,7 @@
       const teacherPhone = document.getElementById('teacherPhoneInput').value.trim().replace(/\s+/g, '');
 
       if (!/^\d{9,12}$/.test(teacherPhone)) {
-        alert('Số điện thoại giáo viên phải gồm 9–12 chữ số.');
+        alert('លេខទូរស័ព្ទគ្រូត្រូវតែមានពី 9–12 ខ្ទង់។ / Số điện thoại giáo viên phải gồm 9–12 chữ số.');
         document.getElementById('teacherPhoneInput').focus();
         return;
       }
@@ -631,9 +666,9 @@
       const cls = getCurrentClass();
       if (!cls) return;
       if (appState.classes.length <= 1) {
-        return alert('Cần giữ lại ít nhất 1 lớp học trong hệ thống.');
+        return alert('ត្រូវរក្សាទុកថ្នាក់រៀនយ៉ាងហោចណាស់ 1។ / Cần giữ lại ít nhất 1 lớp học trong hệ thống.');
       }
-      if (!confirm(`Bạn có chắc muốn xóa lớp "${cls.name}" cùng toàn bộ học sinh và dữ liệu điểm danh?`)) return;
+      if (!confirm(`តើអ្នកពិតជាចង់លុបថ្នាក់ "${cls.name}" មែនទេ? / Bạn có chắc muốn xóa lớp "${cls.name}"?`)) return;
       appState.classes = appState.classes.filter(c => c.id !== cls.id);
       appState.currentClassId = appState.classes[0].id;
       renderAll();
@@ -690,7 +725,7 @@
             <td class="px-4 py-3 text-center text-rose-700 font-semibold">${st.absent}</td>
             <td class="px-4 py-3 text-center font-bold text-indigo-700">${st.rate}%</td>
             <td class="px-4 py-3 text-right">
-              <button onclick="viewClassAttendance('${cls.id}')" class="px-2.5 py-1 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-medium">Xem lớp</button>
+              <button onclick="viewClassAttendance('${cls.id}')" class="px-2.5 py-1 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-medium">មើលថ្នាក់ / Xem lớp</button>
             </td>
           </tr>
         `;
@@ -700,24 +735,24 @@
       const totalRate = sumRecorded > 0 ? Math.round(((sumPresent + sumLate) / sumRecorded) * 100) : 0;
 
       const cards = [
-        ['Tổng lớp', appState.classes.length, 'text-slate-900', 'border-slate-200'],
-        ['Tổng HS', sumStudents, 'text-slate-900', 'border-slate-200'],
-        ['Có mặt', sumPresent, 'text-emerald-700', 'border-emerald-200'],
-        ['Đi muộn', sumLate, 'text-amber-700', 'border-amber-200'],
-        ['Vắng CP', sumExcused, 'text-blue-700', 'border-blue-200'],
-        ['Vắng KP', sumAbsent, 'text-rose-700', 'border-rose-200'],
-        ['Tỷ lệ CC', totalRate + '%', 'text-indigo-700', 'border-indigo-200']
+        ['ថ្នាក់សរុប / Tổng lớp', appState.classes.length, 'text-slate-900', 'border-slate-200'],
+        ['សិស្សសរុប / Tổng HS', sumStudents, 'text-slate-900', 'border-slate-200'],
+        ['មានវត្តមាន / Có mặt', sumPresent, 'text-emerald-700', 'border-emerald-200'],
+        ['មកយឺត / Đi muộn', sumLate, 'text-amber-700', 'border-amber-200'],
+        ['មានច្បាប់ / Vắng CP', sumExcused, 'text-blue-700', 'border-blue-200'],
+        ['អត់ច្បាប់ / Vắng KP', sumAbsent, 'text-rose-700', 'border-rose-200'],
+        ['អត្រាវត្តមាន / Tỷ lệ CC', totalRate + '%', 'text-indigo-700', 'border-indigo-200']
       ];
 
       document.getElementById('overviewCards').innerHTML = cards.map(([label, val, txt, bdr]) => `
         <div class="bg-white rounded-xl border ${bdr} p-3.5 shadow-sm">
-          <div class="text-xs text-slate-500 font-medium">${label}</div>
+          <div class="text-[11px] leading-snug text-slate-500 font-medium">${label}</div>
           <div class="text-2xl font-bold mt-1 ${txt}">${val}</div>
         </div>
       `).join('');
 
       document.getElementById('overviewTableBody').innerHTML = rowsHtml || `
-        <tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">Chưa có dữ liệu lớp học</td></tr>
+        <tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">មិនទាន់មានទិន្នន័យថ្នាក់រៀន / Chưa có dữ liệu lớp học</td></tr>
       `;
     }
 
@@ -734,7 +769,7 @@
       const tbody = document.getElementById('attendanceTableBody');
       if (!cls || cls.students.length === 0) {
         document.getElementById('attendanceCards').innerHTML = '';
-        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Lớp này chưa có học sinh. Hãy chuyển sang tab "Danh sách học sinh" để thêm hoặc nhập từ Excel.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">ថ្នាក់នេះមិនទាន់មានសិស្សទេ។ / Lớp này chưa có học sinh.</td></tr>`;
         return;
       }
 
@@ -759,32 +794,32 @@
             <td class="px-4 py-3 text-slate-600">${escapeHtml(s.gender)}</td>
             <td class="px-4 py-3">
               <div class="flex flex-wrap gap-1">
-                ${statusBtn(s.id, 'present', 'Có mặt', rec.status, 'emerald')}
-                ${statusBtn(s.id, 'late', 'Đi muộn', rec.status, 'amber')}
-                ${statusBtn(s.id, 'excused', 'Vắng CP', rec.status, 'blue')}
-                ${statusBtn(s.id, 'absent', 'Vắng KP', rec.status, 'rose')}
+                ${statusBtn(s.id, 'present', 'មានវត្តមាន / Có mặt', rec.status, 'emerald')}
+                ${statusBtn(s.id, 'late', 'មកយឺត / Đi muộn', rec.status, 'amber')}
+                ${statusBtn(s.id, 'excused', 'មានច្បាប់ / Vắng CP', rec.status, 'blue')}
+                ${statusBtn(s.id, 'absent', 'អត់ច្បាប់ / Vắng KP', rec.status, 'rose')}
               </div>
             </td>
             <td class="px-4 py-3">
-              <input type="text" value="${escapeHtml(rec.note)}" onchange="setAttendanceNote('${s.id}', this.value)" placeholder="Ghi chú..." class="w-full min-w-[140px] h-8 px-2 rounded border border-slate-200 text-xs" />
+              <input type="text" value="${escapeHtml(rec.note)}" onchange="setAttendanceNote('${s.id}', this.value)" placeholder="កំណត់សម្គាល់ / Ghi chú..." class="w-full min-w-[140px] h-8 px-2 rounded border border-slate-200 text-xs" />
             </td>
             <td class="px-4 py-3 text-right">
-              <button onclick="openDetailModal('${s.id}')" class="text-xs text-indigo-600 hover:underline font-medium">Chi tiết</button>
+              <button onclick="openDetailModal('${s.id}')" class="text-xs text-indigo-600 hover:underline font-medium">លម្អិត / Chi tiết</button>
             </td>
           </tr>
         `;
       }).join('');
 
       const cards = [
-        ['Tổng số', cls.students.length, 'text-slate-900'],
-        ['Có mặt', present, 'text-emerald-700'],
-        ['Đi muộn', late, 'text-amber-700'],
-        ['Vắng có phép', excused, 'text-blue-700'],
-        ['Vắng không phép', absent, 'text-rose-700']
+        ['សរុប / Tổng số', cls.students.length, 'text-slate-900'],
+        ['មានវត្តមាន / Có mặt', present, 'text-emerald-700'],
+        ['មកយឺត / Đi muộn', late, 'text-amber-700'],
+        ['មានច្បាប់ / Vắng có phép', excused, 'text-blue-700'],
+        ['អត់ច្បាប់ / Vắng không phép', absent, 'text-rose-700']
       ];
       document.getElementById('attendanceCards').innerHTML = cards.map(([l, v, c]) => `
         <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
-          <div class="text-xs text-slate-500">${l}</div>
+          <div class="text-[11px] leading-snug text-slate-500">${l}</div>
           <div class="text-2xl font-bold mt-1 ${c}">${v}</div>
         </div>
       `).join('');
@@ -795,7 +830,7 @@
       const cls = active
         ? `bg-${color}-600 text-white border-${color}-600`
         : `bg-white text-slate-600 border-slate-200 hover:bg-slate-50`;
-      return `<button type="button" onclick="setAttendance('${stId}', '${status}')" class="px-2.5 py-1 rounded-md border text-xs font-medium transition ${cls}">${label}</button>`;
+      return `<button type="button" onclick="setAttendance('${stId}', '${status}')" class="px-2 py-1 rounded-md border text-[11px] font-medium transition ${cls}">${label}</button>`;
     }
 
     async function setAttendance(stId, status) {
@@ -839,7 +874,7 @@
       const cls = getCurrentClass();
       const tbody = document.getElementById('studentsTableBody');
       if (!cls || cls.students.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Chưa có học sinh nào trong lớp này.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">មិនទាន់មានសិស្សក្នុងថ្នាក់នេះទេ។ / Chưa có học sinh nào trong lớp này.</td></tr>`;
         return;
       }
       tbody.innerHTML = cls.students.map((s, idx) => `
@@ -850,10 +885,10 @@
           <td class="px-4 py-3 text-slate-600">${escapeHtml(s.dob)}</td>
           <td class="px-4 py-3 text-slate-600">${escapeHtml(s.gender)}</td>
           <td class="px-4 py-3 text-slate-600">${escapeHtml(s.phone)}</td>
-          <td class="px-4 py-3 text-right space-x-2">
-            <button onclick="openDetailModal('${s.id}')" class="text-xs text-slate-600 hover:text-indigo-600 font-medium">Chi tiết</button>
-            <button onclick="openStudentModal('edit', '${s.id}')" class="text-xs text-amber-600 hover:underline font-medium">Sửa</button>
-            <button onclick="deleteStudent('${s.id}')" class="text-xs text-rose-600 hover:underline font-medium">Xóa</button>
+          <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+            <button onclick="openDetailModal('${s.id}')" class="text-xs text-slate-600 hover:text-indigo-600 font-medium">លម្អិត / Chi tiết</button>
+            <button onclick="openStudentModal('edit', '${s.id}')" class="text-xs text-amber-600 hover:underline font-medium">កែ / Sửa</button>
+            <button onclick="deleteStudent('${s.id}')" class="text-xs text-rose-600 hover:underline font-medium">លុប / Xóa</button>
           </td>
         </tr>
       `).join('');
@@ -870,7 +905,7 @@
         const cls = getCurrentClass();
         const s = cls.students.find(x => x.id === stId);
         if (!s) return;
-        title.textContent = 'Cập nhật hồ sơ học sinh';
+        title.textContent = 'កែប្រែប្រវត្តិរូបសិស្ស / Cập nhật hồ sơ học sinh';
         document.getElementById('stName').value = s.name;
         document.getElementById('stDob').value = s.dob;
         document.getElementById('stGender').value = s.gender;
@@ -881,7 +916,7 @@
         document.getElementById('stMotherWork').value = s.motherWork;
         document.getElementById('stPhone').value = s.phone;
       } else {
-        title.textContent = 'Thêm học sinh mới';
+        title.textContent = 'បន្ថែមសិស្សថ្មី / Thêm học sinh mới';
         fields.forEach(id => {
           document.getElementById(id).value = id === 'stGender' ? 'ប Nam' : '';
         });
@@ -904,7 +939,7 @@
 
       const phone = document.getElementById('stPhone').value.trim().replace(/\s+/g, '');
       if (!/^\d{9,12}$/.test(phone)) {
-        alert('Số điện thoại liên lạc khẩn cấp phải gồm 9–12 chữ số.');
+        alert('លេខទូរស័ព្ទបន្ទាន់ត្រូវតែមានពី 9–12 ខ្ទង់។ / Số điện thoại liên lạc khẩn cấp phải gồm 9–12 chữ số.');
         document.getElementById('stPhone').focus();
         return;
       }
@@ -936,7 +971,7 @@
       const cls = getCurrentClass();
       const s = cls.students.find(x => x.id === stId);
       if (!s) return;
-      if (!confirm(`Bạn có chắc muốn xóa học sinh "${s.name}"?`)) return;
+      if (!confirm(`តើអ្នកពិតជាចង់លុបសិស្ស "${s.name}" មែនទេ? / Bạn có chắc muốn xóa học sinh "${s.name}"?`)) return;
       cls.students = cls.students.filter(x => x.id !== stId);
       renderAll();
       await saveToSupabase();
@@ -947,15 +982,15 @@
       const s = cls.students.find(x => x.id === stId);
       if (!s) return;
       document.getElementById('detailModalBody').innerHTML = `
-        <div class="grid grid-cols-3 gap-2 py-1 border-b border-slate-100"><span class="text-slate-500">Họ và tên</span><span class="col-span-2 font-semibold">${escapeHtml(s.name)}</span></div>
-        <div class="grid grid-cols-3 gap-2 py-1 border-b border-slate-100"><span class="text-slate-500">Mã số HS</span><span class="col-span-2 font-mono">${escapeHtml(s.code)}</span></div>
-        <div class="grid grid-cols-3 gap-2 py-1 border-b border-slate-100"><span class="text-slate-500">Ngày sinh</span><span class="col-span-2">${escapeHtml(s.dob)}</span></div>
-        <div class="grid grid-cols-3 gap-2 py-1 border-b border-slate-100"><span class="text-slate-500">Giới tính</span><span class="col-span-2">${escapeHtml(s.gender)}</span></div>
-        <div class="grid grid-cols-3 gap-2 py-1 border-b border-slate-100"><span class="text-slate-500">Họ tên cha</span><span class="col-span-2">${escapeHtml(s.fatherName)}</span></div>
-        <div class="grid grid-cols-3 gap-2 py-1 border-b border-slate-100"><span class="text-slate-500">Đơn vị cha</span><span class="col-span-2">${escapeHtml(s.fatherWork)}</span></div>
-        <div class="grid grid-cols-3 gap-2 py-1 border-b border-slate-100"><span class="text-slate-500">Họ tên mẹ</span><span class="col-span-2">${escapeHtml(s.motherName)}</span></div>
-        <div class="grid grid-cols-3 gap-2 py-1 border-b border-slate-100"><span class="text-slate-500">Đơn vị mẹ</span><span class="col-span-2">${escapeHtml(s.motherWork)}</span></div>
-        <div class="grid grid-cols-3 gap-2 py-1"><span class="text-slate-500">SĐT khẩn cấp</span><span class="col-span-2 font-semibold text-indigo-700">${escapeHtml(s.phone)}</span></div>
+        <div class="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100"><span class="text-slate-500">គោត្តនាម និងនាម / Họ và tên</span><span class="col-span-2 font-semibold">${escapeHtml(s.name)}</span></div>
+        <div class="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100"><span class="text-slate-500">អត្តលេខ / Mã số HS</span><span class="col-span-2 font-mono">${escapeHtml(s.code)}</span></div>
+        <div class="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100"><span class="text-slate-500">ថ្ងៃកំណើត / Ngày sinh</span><span class="col-span-2">${escapeHtml(s.dob)}</span></div>
+        <div class="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100"><span class="text-slate-500">ភេទ / Giới tính</span><span class="col-span-2">${escapeHtml(s.gender)}</span></div>
+        <div class="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100"><span class="text-slate-500">ឈ្មោះឪពុក / Họ tên cha</span><span class="col-span-2">${escapeHtml(s.fatherName)}</span></div>
+        <div class="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100"><span class="text-slate-500">អង្គភាពឪពុក / Đơn vị cha</span><span class="col-span-2">${escapeHtml(s.fatherWork)}</span></div>
+        <div class="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100"><span class="text-slate-500">ឈ្មោះម្តាយ / Họ tên mẹ</span><span class="col-span-2">${escapeHtml(s.motherName)}</span></div>
+        <div class="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100"><span class="text-slate-500">អង្គភាពម្តាយ / Đơn vị mẹ</span><span class="col-span-2">${escapeHtml(s.motherWork)}</span></div>
+        <div class="grid grid-cols-3 gap-2 py-1.5"><span class="text-slate-500">លេខទូរស័ព្ទបន្ទាន់ / SĐT khẩn cấp</span><span class="col-span-2 font-semibold text-indigo-700">${escapeHtml(s.phone)}</span></div>
       `;
       const m = document.getElementById('detailModal');
       m.classList.remove('hidden');
@@ -966,11 +1001,17 @@
     // 9. NHẬP / TẢI MẪU EXCEL (SheetJS)
     // =====================================================
     function downloadExcelTemplate() {
-      if (typeof XLSX === 'undefined') return alert('Chưa tải được thư viện Excel (SheetJS).');
+      if (typeof XLSX === 'undefined') return alert('មិនទាន់ផ្ទុកបណ្ណាល័យ Excel (SheetJS)។ / Chưa tải được thư viện Excel (SheetJS).');
       const headers = [
-        'Họ và tên Học sinh/trẻ', 'Ngày sinh', 'Giới tính', 'Mã số học sinh',
-        'Họ và tên cha', 'Đơn vị làm việc cha', 'Họ và tên mẹ', 'Đơn vị làm việc mẹ',
-        'Số điện thoại liên lạc khẩn cấp'
+        'គោត្តនាម និងនាមសិស្ស / Họ và tên Học sinh/trẻ',
+        'ថ្ងៃខែឆ្នាំកំណើត / Ngày sinh',
+        'ភេទ / Giới tính',
+        'អត្តលេខសិស្ស / Mã số học sinh',
+        'គោត្តនាម និងនាមឪពុក / Họ và tên cha',
+        'អង្គភាពការងារឪពុក / Đơn vị làm việc cha',
+        'គោត្តនាម និងនាមម្តាយ / Họ và tên mẹ',
+        'អង្គភាពការងារម្តាយ / Đơn vị làm việc mẹ',
+        'លេខទូរស័ព្ទបន្ទាន់ / Số điện thoại liên lạc khẩn cấp'
       ];
       const sample = [
         ['Nguyễn Văn A', '2008-05-15', 'ប Nam', 'HS101', 'Nguyễn Văn B', 'Công ty X', 'Trần Thị C', 'Bệnh viện Y', '0912345678'],
@@ -1005,7 +1046,7 @@
       const file = event.target.files[0];
       event.target.value = '';
       if (!file) return;
-      if (typeof XLSX === 'undefined') return alert('Chưa tải được thư viện Excel (SheetJS).');
+      if (typeof XLSX === 'undefined') return alert('មិនទាន់ផ្ទុកបណ្ណាល័យ Excel (SheetJS)។ / Chưa tải được thư viện Excel (SheetJS).');
 
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -1014,7 +1055,7 @@
           const wb = XLSX.read(data, { type: 'array' });
           const ws = wb.Sheets[wb.SheetNames[0]];
           const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-          if (rows.length < 2) return alert('File không có dữ liệu học sinh.');
+          if (rows.length < 2) return alert('ឯកសារមិនមានទិន្នន័យសិស្សទេ។ / File không có dữ liệu học sinh.');
 
           pendingImportRows = rows.slice(1).filter(r => r.some(cell => String(cell).trim() !== '')).map((r, i) => {
             const name = String(r[0] || '').trim();
@@ -1028,12 +1069,12 @@
             const phone = String(r[8] || '').trim().replace(/\s+/g, '');
 
             const errors = [];
-            if (!name) errors.push('Thiếu tên');
-            if (!dob) errors.push('Thiếu ngày sinh');
-            if (!gender) errors.push('Sai giới tính');
-            if (!code) errors.push('Thiếu mã HS');
-            if (!fatherName || !fatherWork || !motherName || !motherWork) errors.push('Thiếu thông tin cha/mẹ');
-            if (!/^\d{9,12}$/.test(phone)) errors.push('SĐT sai định dạng');
+            if (!name) errors.push('ខ្វះឈ្មោះ / Thiếu tên');
+            if (!dob) errors.push('ខ្វះថ្ងៃកំណើត / Thiếu ngày sinh');
+            if (!gender) errors.push('ភេទមិនត្រឹមត្រូវ / Sai giới tính');
+            if (!code) errors.push('ខ្វះអត្តលេខ / Thiếu mã HS');
+            if (!fatherName || !fatherWork || !motherName || !motherWork) errors.push('ខ្វះព័ត៌មានឪពុកម្តាយ / Thiếu thông tin cha/mẹ');
+            if (!/^\d{9,12}$/.test(phone)) errors.push('លេខទូរស័ព្ទខុស / SĐT sai định dạng');
 
             const isValid = errors.length === 0;
             return { rowNum: i + 2, isValid, errors, data: { name, dob, gender, code, fatherName, fatherWork, motherName, motherWork, phone } };
@@ -1041,7 +1082,7 @@
 
           const validCount = pendingImportRows.filter(x => x.isValid).length;
           document.getElementById('importPreviewSummary').textContent =
-            `Tìm thấy ${pendingImportRows.length} dòng — Hợp lệ: ${validCount}, Lỗi: ${pendingImportRows.length - validCount}`;
+            `រកឃើញ ${pendingImportRows.length} ជួរ — ត្រឹមត្រូវ: ${validCount}, កំហុស: ${pendingImportRows.length - validCount} / Tìm thấy ${pendingImportRows.length} dòng — Hợp lệ: ${validCount}, Lỗi: ${pendingImportRows.length - validCount}`;
 
           document.getElementById('importPreviewBody').innerHTML = pendingImportRows.map(r => `
             <tr class="${r.isValid ? '' : 'bg-rose-50'}">
@@ -1052,7 +1093,7 @@
               <td class="px-3 py-2">${escapeHtml(r.data.gender)}</td>
               <td class="px-3 py-2">${escapeHtml(r.data.phone)}</td>
               <td class="px-3 py-2 ${r.isValid ? 'text-emerald-700 font-medium' : 'text-rose-700'}">
-                ${r.isValid ? 'Hợp lệ' : r.errors.join(', ')}
+                ${r.isValid ? 'ត្រឹមត្រូវ / Hợp lệ' : r.errors.join(', ')}
               </td>
             </tr>
           `).join('');
@@ -1061,7 +1102,7 @@
           m.classList.remove('hidden');
           m.classList.add('flex');
         } catch (err) {
-          alert('Không đọc được file Excel: ' + err.message);
+          alert('មិនអាចអានឯកសារ Excel បានទេ: / Không đọc được file Excel: ' + err.message);
         }
       };
       reader.readAsArrayBuffer(file);
@@ -1083,7 +1124,7 @@
       closeImportPreview();
       renderAll();
       await saveToSupabase();
-      alert(`Đã nhập thành công ${valids.length} học sinh!`);
+      alert(`បាននាំចូលសិស្សចំនួន ${valids.length} នាក់ដោយជោគជ័យ! / Đã nhập thành công ${valids.length} học sinh!`);
     }
 
     // =====================================================
@@ -1103,7 +1144,7 @@
     function exportOverviewCSV() {
       const filterMode = document.getElementById('overviewFilter').value;
       const targetDate = appState.currentDate || todayISO();
-      const rows = [['STT', 'Tên lớp', 'GVCN', 'SĐT', 'Sĩ số', 'Có mặt', 'Đi muộn', 'Vắng CP', 'Vắng KP', 'Tỷ lệ %']];
+      const rows = [['ល.រ / STT', 'ឈ្មោះថ្នាក់ / Tên lớp', 'គ្រូបន្ទុកថ្នាក់ / GVCN', 'លេខទូរស័ព្ទ / SĐT', 'ចំនួនសិស្ស / Sĩ số', 'មានវត្តមាន / Có mặt', 'មកយឺត / Đi muộn', 'មានច្បាប់ / Vắng CP', 'អត់ច្បាប់ / Vắng KP', 'ភាគរយ / Tỷ lệ %']];
       appState.classes.forEach((cls, i) => {
         const st = calcClassStats(cls, filterMode, targetDate);
         rows.push([i + 1, cls.name, cls.teacherName, cls.teacherPhone, st.totalStudents, st.present, st.late, st.excused, st.absent, st.rate + '%']);
@@ -1116,8 +1157,14 @@
       if (!cls) return;
       const d = appState.currentDate || todayISO();
       const dayMap = (cls.attendance && cls.attendance[d]) || {};
-      const labelMap = { present: 'Có mặt', late: 'Đi muộn', excused: 'Vắng có phép', absent: 'Vắng không phép', '': 'Chưa điểm danh' };
-      const rows = [['STT', 'Mã HS', 'Họ và tên', 'Giới tính', 'Trạng thái', 'Ghi chú']];
+      const labelMap = {
+        present: 'មានវត្តមាន / Có mặt',
+        late: 'មកយឺត / Đi muộn',
+        excused: 'មានច្បាប់ / Vắng có phép',
+        absent: 'អត់ច្បាប់ / Vắng không phép',
+        '': 'មិនទាន់ស្រង់ / Chưa điểm danh'
+      };
+      const rows = [['ល.រ / STT', 'អត្តលេខ / Mã HS', 'គោត្តនាម និងនាម / Họ và tên', 'ភេទ / Giới tính', 'ស្ថានភាព / Trạng thái', 'កំណត់សម្គាល់ / Ghi chú']];
       cls.students.forEach((s, i) => {
         const rec = dayMap[s.id] || { status: '', note: '' };
         rows.push([i + 1, s.code, s.name, s.gender, labelMap[rec.status] || '', rec.note || '']);
@@ -1128,7 +1175,7 @@
     function exportStudentsCSV() {
       const cls = getCurrentClass();
       if (!cls) return;
-      const rows = [['STT', 'Mã HS', 'Họ tên', 'Ngày sinh', 'Giới tính', 'Họ tên cha', 'Đơn vị cha', 'Họ tên mẹ', 'Đơn vị mẹ', 'SĐT khẩn cấp']];
+      const rows = [['ល.រ / STT', 'អត្តលេខ / Mã HS', 'ឈ្មោះ / Họ tên', 'ថ្ងៃកំណើត / Ngày sinh', 'ភេទ / Giới tính', 'ឈ្មោះឪពុក / Họ tên cha', 'អង្គភាពឪពុក / Đơn vị cha', 'ឈ្មោះម្តាយ / Họ tên mẹ', 'អង្គភាពម្តាយ / Đơn vị mẹ', 'ទូរស័ព្ទបន្ទាន់ / SĐT khẩn cấp']];
       cls.students.forEach((s, i) => {
         rows.push([i + 1, s.code, s.name, s.dob, s.gender, s.fatherName, s.fatherWork, s.motherName, s.motherWork, s.phone]);
       });
@@ -1154,13 +1201,13 @@
         try {
           const parsed = JSON.parse(e.target.result);
           if (!parsed || !Array.isArray(parsed.classes)) throw new Error('Cấu trúc file không hợp lệ');
-          if (!confirm('Khôi phục sẽ ghi đè dữ liệu hiện tại. Bạn có muốn tiếp tục?')) return;
+          if (!confirm('ការស្តារឡើងវិញនឹងជំនួសទិន្នន័យបច្ចុប្បន្ន។ តើអ្នកចង់បន្តទេ? / Khôi phục sẽ ghi đè dữ liệu hiện tại. Bạn có muốn tiếp tục?')) return;
           appState = parsed;
           renderAll();
           await saveToSupabase();
-          alert('Đã khôi phục dữ liệu thành công!');
+          alert('បានស្តារទិន្នន័យឡើងវិញដោយជោគជ័យ! / Đã khôi phục dữ liệu thành công!');
         } catch (err) {
-          alert('Lỗi khôi phục file JSON: ' + err.message);
+          alert('កំហុសស្តារឯកសារ JSON: / Lỗi khôi phục file JSON: ' + err.message);
         }
       };
       reader.readAsText(file);
