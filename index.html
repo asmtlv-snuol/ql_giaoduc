@@ -1,3 +1,27 @@
+Đã bỏ 2 dòng chữ **„Thống kê chuyên cần toàn Khu liên hợp nông nghiệp Snuol”** và **„Tổng hợp số liệu chuyên cần theo từng lớp và Giáo viên”** ở khối đầu thẻ **Thống kê chung** (`#tab-overview`), giữ lại bộ lọc ngày và nút **Xuất CSV thống kê**.
+
+### Cách sửa nhanh (2 chỗ trong `index.html`)
+
+1. Trong `<section id="tab-overview">`, xóa khối `<div>` chứa `overviewHeading` và `overviewSub` (hoặc thay bằng):
+```html
+<div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-end gap-2 shadow-sm no-print">
+  <select id="overviewFilter" onchange="renderOverview()" class="h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white">
+    <option value="currentDate" id="optCurrentDate">Theo ngày đang chọn</option>
+    <option value="allDates" id="optAllDates">Tất cả các ngày đã điểm danh</option>
+  </select>
+  <button onclick="exportOverviewCSV()" class="h-9 px-3.5 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
+    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> <span id="txtExportOverviewCsv">Xuất CSV thống kê</span>
+  </button>
+</div>
+
+```
+
+
+2. Trong `applyI18n()`, xóa hai khóa `overviewHeading: 'overviewHeading'` và `overviewSub: 'overviewSub'` khỏi `map` để tránh báo `null` khi đổi ngôn ngữ VI/KM.
+
+### Bản `index.html` hoàn chỉnh
+
+```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -255,20 +279,14 @@
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
       <!-- TAB 1: THỐNG KÊ CHUNG -->
       <section id="tab-overview" class="space-y-5">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
-          <div>
-            <h2 id="overviewHeading" class="text-base font-bold text-[#0f5132]">Thống kê chuyên cần toàn Khu liên hợp nông nghiệp Snuol</h2>
-            <p id="overviewSub" class="text-xs text-slate-500">Tổng hợp số liệu chuyên cần theo từng lớp và Giáo viên</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 no-print">
-            <select id="overviewFilter" onchange="renderOverview()" class="h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white">
-              <option value="currentDate" id="optCurrentDate">Theo ngày đang chọn</option>
-              <option value="allDates" id="optAllDates">Tất cả các ngày đã điểm danh</option>
-            </select>
-            <button onclick="exportOverviewCSV()" class="h-9 px-3.5 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
-              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> <span id="txtExportOverviewCsv">Xuất CSV thống kê</span>
-            </button>
-          </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-end gap-2 shadow-sm no-print">
+          <select id="overviewFilter" onchange="renderOverview()" class="h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white">
+            <option value="currentDate" id="optCurrentDate">Theo ngày đang chọn</option>
+            <option value="allDates" id="optAllDates">Tất cả các ngày đã điểm danh</option>
+          </select>
+          <button onclick="exportOverviewCSV()" class="h-9 px-3.5 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> <span id="txtExportOverviewCsv">Xuất CSV thống kê</span>
+          </button>
         </div>
         <div id="overviewCards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3"></div>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -479,8 +497,6 @@
         createClass: 'Tạo lớp', editClass: 'Sửa lớp', deleteClass: 'Xóa lớp',
         sync: 'Đồng bộ', backup: 'Sao lưu JSON', restore: 'Khôi phục',
         tabOverview: 'Thống kê chung', tabAttendance: 'Điểm danh', tabStudents: 'Danh sách học sinh/ trẻ',
-        overviewHeading: 'Thống kê chuyên cần toàn Khu liên hợp nông nghiệp Snuol',
-        overviewSub: 'Tổng hợp số liệu chuyên cần theo từng lớp và Giáo viên',
         optCurrentDate: 'Theo ngày đang chọn', optAllDates: 'Tất cả các ngày đã điểm danh',
         exportOverviewCsv: 'Xuất CSV thống kê',
         lblAttDate: 'Ngày điểm danh:', markAll: 'Tất cả Có mặt',
@@ -505,8 +521,6 @@
         createClass: 'បង្កើតថ្នាក់', editClass: 'កែថ្នាក់', deleteClass: 'លុបថ្នាក់',
         sync: 'ធ្វើសមកាលកម្ម', backup: 'បម្រុងទុក JSON', restore: 'ស្តារឡើងវិញ',
         tabOverview: 'ស្ថិតិរួម', tabAttendance: 'វត្តមាន', tabStudents: 'បញ្ជីសិស្ស/កុមារ',
-        overviewHeading: 'ស្ថិតិវត្តមានទូទាំងតំបន់កសិកម្មរួម ស្នួល',
-        overviewSub: 'សង្ខេបទិន្នន័យវត្តមានតាមថ្នាក់ និងគ្រូបង្រៀន',
         optCurrentDate: 'តាមថ្ងៃដែលបានជ្រើស', optAllDates: 'គ្រប់ថ្ងៃទាំងអស់',
         exportOverviewCsv: 'នាំចេញ CSV ស្ថិតិ',
         lblAttDate: 'ថ្ងៃស្រង់វត្តមាន:', markAll: 'មានវត្តមានទាំងអស់',
@@ -581,7 +595,6 @@
         txtCreateClass: 'createClass', txtEditClass: 'editClass', txtDeleteClass: 'deleteClass',
         txtSync: 'sync', txtBackup: 'backup', txtRestore: 'restore',
         txtTabOverview: 'tabOverview', txtTabAttendance: 'tabAttendance', txtTabStudents: 'tabStudents',
-        overviewHeading: 'overviewHeading', overviewSub: 'overviewSub',
         optCurrentDate: 'optCurrentDate', optAllDates: 'optAllDates', txtExportOverviewCsv: 'exportOverviewCsv',
         lblAttDate: 'lblAttDate', txtMarkAll: 'markAll', txtExportExcel: 'exportExcel', txtExportPdf: 'exportPdf',
         studentsHeading: 'studentsHeading', studentsSub: 'studentsSub',
@@ -1162,3 +1175,5 @@
   </script>
 </body>
 </html>
+
+```
