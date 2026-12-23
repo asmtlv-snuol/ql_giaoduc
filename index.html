@@ -287,7 +287,7 @@
             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> <span id="txtExportOverviewCsv">Xuất CSV thống kê</span>
           </button>
         </div>
-        <div id="overviewCards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 sm:gap-3"></div>
+        <div id="overviewCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3"></div>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="table-scroll">
             <table class="w-full text-xs sm:text-sm text-left min-w-[900px]">
@@ -551,7 +551,7 @@
         lockedBadge: 'បានបញ្ចប់ (បានចាក់សោ)', openBadge: 'កំពុងបើកវត្តមាន',
         exportExcel: 'នាំចេញ Excel', exportPdf: 'នាំចេញ PDF',
         studentsHeading: 'បញ្ជីឈ្មោះសិស្ស/កុមារ', studentsSub: 'គ្រប់គ្រងព័ត៌មានចាំបាច់ទាំង ៩ ចំណុច (ប Nam / ស Nữ)',
-        addStudent: 'បន្ថែមសិស្ស/កុមារ', template: 'គំរូ Excel', importExcel: 'នាំចូល Excel', exportStudentsCsv: 'នាំចេញ CSV',
+        addStudent: 'បន្ថែមសិស្ស/កុមារ', template: 'គំរូ Excel', importExcel: 'នាំចូល Excel', exportStudentsCsv: 'នាំចញ CSV',
         syncCloud: 'បានរក្សាទុកលើពពក', syncOffline: 'ម៉ូដក្រៅបណ្តាញ', syncing: 'កំពុងធ្វើសមកាលកម្ម...',
         present: 'មានវត្តមាន', late: 'មកយឺត', excused: 'មានច្បាប់', absent: 'អត់ច្បាប់',
         teacherLabel: 'គ្រូបង្រៀន', venueLabel: 'ទីតាំង', phoneLabel: 'លេខទូរស័ព្ទ', studentUnit: 'សិស្ស/កុមារ',
@@ -563,6 +563,10 @@
 
     function todayISO() { return new Date().toISOString().slice(0, 10); }
     function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.vi[key] || key; }
+
+    function normalizeTeacherKey(name) {
+      return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    }
 
     function sortClassesABC(classes) {
       if (!Array.isArray(classes)) return [];
@@ -664,9 +668,43 @@
     }
     function countClassTeachers(cls) {
       if (!cls) return 0;
-      const t1 = String(cls.teacherName || '').trim() ? 1 : 0;
-      const t2 = cls.level === 'kindergarten' && String(cls.teacherName2 || '').trim() ? 1 : 0;
-      return t1 + t2;
+      const names = new Set();
+      const k1 = normalizeTeacherKey(cls.teacherName);
+      if (k1) names.add(k1);
+      if (cls.level === 'kindergarten') {
+        const k2 = normalizeTeacherKey(cls.teacherName2);
+        if (k2) names.add(k2);
+      }
+      return names.size;
+    }
+    function calcSystemStats(classes) {
+      const allTeachers = new Set();
+      const kgTeachers = new Set();
+      const priTeachers = new Set();
+      let totalClasses = 0, kgClasses = 0, priClasses = 0;
+
+      (classes || []).forEach(cls => {
+        totalClasses++;
+        const isKg = cls?.level === 'kindergarten';
+        if (isKg) kgClasses++; else priClasses++;
+
+        const names = [normalizeTeacherKey(cls?.teacherName)];
+        if (isKg) names.push(normalizeTeacherKey(cls?.teacherName2));
+
+        names.filter(Boolean).forEach(key => {
+          allTeachers.add(key);
+          if (isKg) kgTeachers.add(key); else priTeachers.add(key);
+        });
+      });
+
+      return {
+        totalClasses,
+        kgClasses,
+        priClasses,
+        totalTeachers: allTeachers.size,
+        kgTeachers: kgTeachers.size,
+        priTeachers: priTeachers.size
+      };
     }
     function formatTeachers(cls) {
       if (!cls) return '';
@@ -875,20 +913,35 @@
         ? '<tr><th class="px-4 py-3">ល.រ</th><th class="px-4 py-3">កម្រិត</th><th class="px-4 py-3">ថ្នាក់</th><th class="px-4 py-3">ទីតាំង</th><th class="px-4 py-3">គ្រូបង្រៀន</th><th class="px-4 py-3 text-center">ចំនួនគ្រូ</th><th class="px-4 py-3">លេខទូរស័ព្ទ</th><th class="px-4 py-3 text-center">សិស្ស/កុមារ</th><th class="px-4 py-3 text-center">វត្តមាន</th><th class="px-4 py-3 text-center">យឺត</th><th class="px-4 py-3 text-center">ច្បាប់</th><th class="px-4 py-3 text-center">អត់ច្បាប់</th><th class="px-4 py-3 text-center">%</th><th class="px-4 py-3 text-right">មើល</th></tr>'
         : '<tr><th class="px-4 py-3">STT</th><th class="px-4 py-3">Cấp</th><th class="px-4 py-3">Tên lớp</th><th class="px-4 py-3">Địa điểm</th><th class="px-4 py-3">Giáo viên</th><th class="px-4 py-3 text-center">SL GV</th><th class="px-4 py-3">Số điện thoại</th><th class="px-4 py-3 text-center">học sinh/ trẻ</th><th class="px-4 py-3 text-center">Có mặt</th><th class="px-4 py-3 text-center">Đi muộn</th><th class="px-4 py-3 text-center">Vắng CP</th><th class="px-4 py-3 text-center">Vắng KP</th><th class="px-4 py-3 text-center">Tỷ lệ %</th><th class="px-4 py-3 text-right">Thao tác</th></tr>';
 
-      let sCls = 0, sGv = 0, sSt = 0, sP = 0, sL = 0, sE = 0, sA = 0;
+      let sSt = 0, sP = 0, sL = 0, sE = 0, sA = 0;
       const rows = appState.classes.map((cls, i) => {
         const st = calcClassStats(cls, mode, d);
-        sCls++; sGv += st.totalTeachers; sSt += st.totalStudents; sP += st.present; sL += st.late; sE += st.excused; sA += st.absent;
+        sSt += st.totalStudents; sP += st.present; sL += st.late; sE += st.excused; sA += st.absent;
         return `<tr class="hover:bg-slate-50"><td class="px-4 py-3">${i + 1}</td><td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-emerald-50 text-[#0f5132] text-xs font-semibold">${escapeHtml(getLevelLabel(cls.level))}</span></td><td class="px-4 py-3 font-semibold">${escapeHtml(cls.name)}</td><td class="px-4 py-3">${escapeHtml(cls.venue || '-')}</td><td class="px-4 py-3">${escapeHtml(formatTeachers(cls))}</td><td class="px-4 py-3 text-center font-semibold">${st.totalTeachers}</td><td class="px-4 py-3">${escapeHtml(cls.teacherPhone)}</td><td class="px-4 py-3 text-center">${st.totalStudents}</td><td class="px-4 py-3 text-center text-emerald-700 font-semibold">${st.present}</td><td class="px-4 py-3 text-center text-amber-700 font-semibold">${st.late}</td><td class="px-4 py-3 text-center text-blue-700 font-semibold">${st.excused}</td><td class="px-4 py-3 text-center text-rose-700 font-semibold">${st.absent}</td><td class="px-4 py-3 text-center font-bold text-[#0f5132]">${st.rate}%</td><td class="px-4 py-3 text-right"><button onclick="appState.currentClassId='${cls.id}';switchTab('attendance');" class="px-2.5 py-1.5 rounded bg-emerald-50 text-[#0f5132] text-xs font-semibold">${isKm ? 'បើក' : 'Xem lớp'}</button></td></tr>`;
       }).join('');
       document.getElementById('overviewTableBody').innerHTML = rows;
 
+      const sys = calcSystemStats(appState.classes);
       const rec = sP + sL + sE + sA;
       const rate = rec ? Math.round(((sP + sL) / rec) * 100) : 0;
       const cards = isKm
-        ? [['ថ្នាក់', sCls], ['សរុបគ្រូបង្រៀន', sGv], ['សិស្ស/កុមារ', sSt], ['វត្តមាន', sP], ['យឺត', sL], ['ច្បាប់', sE], ['អត់ច្បាប់', sA], ['អត្រា', rate + '%']]
-        : [['Tổng lớp', sCls], ['Tổng giáo viên', sGv], ['học sinh/ trẻ', sSt], ['Có mặt', sP], ['Đi muộn', sL], ['Vắng CP', sE], ['Vắng KP', sA], ['Tỷ lệ CC', rate + '%']];
-      document.getElementById('overviewCards').innerHTML = cards.map(([l, v]) => `<div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm"><div class="text-[11px] sm:text-xs text-slate-500">${l}</div><div class="text-xl sm:text-2xl font-bold text-[#0f5132] mt-1">${v}</div></div>`).join('');
+        ? [
+            ['សរុបថ្នាក់', sys.totalClasses, `មត្តេយ្យ: ${sys.kgClasses} • បឋម: ${sys.priClasses}`],
+            ['សរុបគ្រូបង្រៀន', sys.totalTeachers, `មត្តេយ្យ: ${sys.kgTeachers} • បឋម: ${sys.priTeachers}`],
+            ['សិស្ស/កុមារ', sSt, ''],
+            ['វត្តមាន / យឺត', `${sP} / ${sL}`, ''],
+            ['ច្បាប់ / អត់ច្បាប់', `${sE} / ${sA}`, ''],
+            ['អត្រាវត្តមាន', rate + '%', '']
+          ]
+        : [
+            ['Tổng lớp', sys.totalClasses, `MG: ${sys.kgClasses} • TH: ${sys.priClasses}`],
+            ['Tổng giáo viên', sys.totalTeachers, `MG: ${sys.kgTeachers} • TH: ${sys.priTeachers}`],
+            ['học sinh/ trẻ', sSt, ''],
+            ['Có mặt / Muộn', `${sP} / ${sL}`, ''],
+            ['Vắng CP / KP', `${sE} / ${sA}`, ''],
+            ['Tỷ lệ CC', rate + '%', '']
+          ];
+      document.getElementById('overviewCards').innerHTML = cards.map(([l, v, sub]) => `<div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm"><div class="text-[11px] sm:text-xs text-slate-500">${l}</div><div class="text-xl sm:text-2xl font-bold text-[#0f5132] mt-1">${v}</div>${sub ? `<div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(sub)}</div>` : ''}</div>`).join('');
     }
 
     function renderAttendance() {
@@ -1206,7 +1259,12 @@
     function exportOverviewCSV() {
       const mode = document.getElementById('overviewFilter').value;
       const d = appState.currentDate || todayISO();
-      const rows = [['STT', 'Cấp', 'Tên lớp', 'Địa điểm', 'Giáo viên', 'Số lượng GV', 'Số điện thoại', 'học sinh/ trẻ', 'Có mặt', 'Đi muộn', 'Vắng CP', 'Vắng KP', 'Tỷ lệ %']];
+      const sys = calcSystemStats(appState.classes);
+      const rows = [
+        ['Tổng lớp', sys.totalClasses, 'Lớp Mẫu giáo', sys.kgClasses, 'Lớp Tiểu học', sys.priClasses, 'Tổng GV (không trùng)', sys.totalTeachers, 'GV Mẫu giáo', sys.kgTeachers, 'GV Tiểu học', sys.priTeachers],
+        [],
+        ['STT', 'Cấp', 'Tên lớp', 'Địa điểm', 'Giáo viên', 'Số lượng GV', 'Số điện thoại', 'học sinh/ trẻ', 'Có mặt', 'Đi muộn', 'Vắng CP', 'Vắng KP', 'Tỷ lệ %']
+      ];
       appState.classes.forEach((cls, i) => { const st = calcClassStats(cls, mode, d); rows.push([i + 1, getLevelLabel(cls.level), cls.name, cls.venue || '', formatTeachers(cls), st.totalTeachers, cls.teacherPhone, st.totalStudents, st.present, st.late, st.excused, st.absent, st.rate + '%']); });
       downloadCSV(`Thong_Ke_Khu_Lien_Hop_Nong_Nghiep_Snuol_${d}.csv`, rows);
     }
