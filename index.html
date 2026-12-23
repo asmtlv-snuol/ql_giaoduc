@@ -118,11 +118,29 @@
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
+    .data-table {
+      border-collapse: collapse;
+      font-size: 12px;
+      line-height: 1.25;
+    }
+    .data-table th {
+      padding: 6px 8px;
+      border-bottom: 2px solid #064e3b;
+      white-space: nowrap;
+    }
+    .data-table td {
+      padding: 5px 8px;
+      border-bottom: 1px solid #cbd5e1;
+      vertical-align: middle;
+    }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:nth-child(even) { background-color: #f8fafc; }
+    .data-table tbody tr:hover { background-color: #ecfdf5; }
     @media (max-width: 639px) {
       input, select, textarea { font-size: 16px !important; }
       .agri-header { position: static; }
       .mint-panel { padding: 0.55rem; }
-      th, td { padding: 0.6rem 0.65rem !important; }
+      .data-table th, .data-table td { padding: 5px 6px; }
     }
     @media print {
       .no-print { display: none !important; }
@@ -288,11 +306,11 @@
           </button>
         </div>
         <div id="overviewCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3"></div>
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-white rounded-xl border border-slate-300 shadow-sm overflow-hidden">
           <div class="table-scroll">
-            <table class="w-full text-xs sm:text-sm text-left min-w-[900px]">
-              <thead id="overviewThead" class="bg-emerald-950 text-emerald-50 text-[11px] sm:text-xs uppercase"></thead>
-              <tbody id="overviewTableBody" class="divide-y divide-slate-100"></tbody>
+            <table class="data-table w-full text-left min-w-[900px]">
+              <thead id="overviewThead" class="bg-emerald-950 text-emerald-50 text-[11px] uppercase"></thead>
+              <tbody id="overviewTableBody"></tbody>
             </table>
           </div>
         </div>
@@ -322,11 +340,11 @@
           </div>
         </div>
         <div id="attendanceCards" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3"></div>
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-white rounded-xl border border-slate-300 shadow-sm overflow-hidden">
           <div class="table-scroll">
-            <table class="w-full text-xs sm:text-sm text-left min-w-[740px]">
-              <thead id="attendanceThead" class="bg-emerald-950 text-emerald-50 text-[11px] sm:text-xs uppercase"></thead>
-              <tbody id="attendanceTableBody" class="divide-y divide-slate-100"></tbody>
+            <table class="data-table w-full text-left min-w-[740px]">
+              <thead id="attendanceThead" class="bg-emerald-950 text-emerald-50 text-[11px] uppercase"></thead>
+              <tbody id="attendanceTableBody"></tbody>
             </table>
           </div>
         </div>
@@ -355,11 +373,11 @@
             </button>
           </div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-white rounded-xl border border-slate-300 shadow-sm overflow-hidden">
           <div class="table-scroll">
-            <table class="w-full text-xs sm:text-sm text-left min-w-[680px]">
-              <thead id="studentsThead" class="bg-emerald-950 text-emerald-50 text-[11px] sm:text-xs uppercase"></thead>
-              <tbody id="studentsTableBody" class="divide-y divide-slate-100"></tbody>
+            <table class="data-table w-full text-left min-w-[680px]">
+              <thead id="studentsThead" class="bg-emerald-950 text-emerald-50 text-[11px] uppercase"></thead>
+              <tbody id="studentsTableBody"></tbody>
             </table>
           </div>
         </div>
@@ -488,9 +506,9 @@
         <button onclick="closeImportPreview()"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="table-scroll flex-1">
-        <table class="w-full text-xs text-left min-w-[560px]">
+        <table class="data-table w-full text-left min-w-[560px]">
           <thead class="bg-slate-50 border-b"><tr><th class="p-2">STT</th><th class="p-2">Mã</th><th class="p-2">Tên</th><th class="p-2">Ngày sinh</th><th class="p-2">Giới tính</th><th class="p-2">Số điện thoại</th><th class="p-2">Trạng thái</th></tr></thead>
-          <tbody id="importPreviewBody" class="divide-y"></tbody>
+          <tbody id="importPreviewBody"></tbody>
         </table>
       </div>
       <div class="px-5 py-3 border-t flex justify-end gap-2">
@@ -551,7 +569,7 @@
         lockedBadge: 'បានបញ្ចប់ (បានចាក់សោ)', openBadge: 'កំពុងបើកវត្តមាន',
         exportExcel: 'នាំចេញ Excel', exportPdf: 'នាំចេញ PDF',
         studentsHeading: 'បញ្ជីឈ្មោះសិស្ស/កុមារ', studentsSub: 'គ្រប់គ្រងព័ត៌មានចាំបាច់ទាំង ៩ ចំណុច (ប Nam / ស Nữ)',
-        addStudent: 'បន្ថែមសិស្ស/កុមារ', template: 'គំរូ Excel', importExcel: 'នាំចូល Excel', exportStudentsCsv: 'នាំចញ CSV',
+        addStudent: 'បន្ថែមសិស្ស/កុមារ', template: 'គំរូ Excel', importExcel: 'នាំចូល Excel', exportStudentsCsv: 'នាំចេញ CSV',
         syncCloud: 'បានរក្សាទុកលើពពក', syncOffline: 'ម៉ូដក្រៅបណ្តាញ', syncing: 'កំពុងធ្វើសមកាលកម្ម...',
         present: 'មានវត្តមាន', late: 'មកយឺត', excused: 'មានច្បាប់', absent: 'អត់ច្បាប់',
         teacherLabel: 'គ្រូបង្រៀន', venueLabel: 'ទីតាំង', phoneLabel: 'លេខទូរស័ព្ទ', studentUnit: 'សិស្ស/កុមារ',
@@ -910,14 +928,14 @@
       const d = appState.currentDate || todayISO();
       const isKm = currentLang === 'km';
       document.getElementById('overviewThead').innerHTML = isKm
-        ? '<tr><th class="px-4 py-3">ល.រ</th><th class="px-4 py-3">កម្រិត</th><th class="px-4 py-3">ថ្នាក់</th><th class="px-4 py-3">ទីតាំង</th><th class="px-4 py-3">គ្រូបង្រៀន</th><th class="px-4 py-3 text-center">ចំនួនគ្រូ</th><th class="px-4 py-3">លេខទូរស័ព្ទ</th><th class="px-4 py-3 text-center">សិស្ស/កុមារ</th><th class="px-4 py-3 text-center">វត្តមាន</th><th class="px-4 py-3 text-center">យឺត</th><th class="px-4 py-3 text-center">ច្បាប់</th><th class="px-4 py-3 text-center">អត់ច្បាប់</th><th class="px-4 py-3 text-center">%</th><th class="px-4 py-3 text-right">មើល</th></tr>'
-        : '<tr><th class="px-4 py-3">STT</th><th class="px-4 py-3">Cấp</th><th class="px-4 py-3">Tên lớp</th><th class="px-4 py-3">Địa điểm</th><th class="px-4 py-3">Giáo viên</th><th class="px-4 py-3 text-center">SL GV</th><th class="px-4 py-3">Số điện thoại</th><th class="px-4 py-3 text-center">học sinh/ trẻ</th><th class="px-4 py-3 text-center">Có mặt</th><th class="px-4 py-3 text-center">Đi muộn</th><th class="px-4 py-3 text-center">Vắng CP</th><th class="px-4 py-3 text-center">Vắng KP</th><th class="px-4 py-3 text-center">Tỷ lệ %</th><th class="px-4 py-3 text-right">Thao tác</th></tr>';
+        ? '<tr><th>ល.រ</th><th>កម្រិត</th><th>ថ្នាក់</th><th>ទីតាំង</th><th>គ្រូបង្រៀន</th><th class="text-center">ចំនួនគ្រូ</th><th>លេខទូរស័ព្ទ</th><th class="text-center">សិស្ស/កុមារ</th><th class="text-center">វត្តមាន</th><th class="text-center">យឺត</th><th class="text-center">ច្បាប់</th><th class="text-center">អត់ច្បាប់</th><th class="text-center">%</th><th class="text-right">មើល</th></tr>'
+        : '<tr><th>STT</th><th>Cấp</th><th>Tên lớp</th><th>Địa điểm</th><th>Giáo viên</th><th class="text-center">SL GV</th><th>Số điện thoại</th><th class="text-center">HS/Trẻ</th><th class="text-center">Có mặt</th><th class="text-center">Đi muộn</th><th class="text-center">Vắng CP</th><th class="text-center">Vắng KP</th><th class="text-center">Tỷ lệ %</th><th class="text-right">Thao tác</th></tr>';
 
       let sSt = 0, sP = 0, sL = 0, sE = 0, sA = 0;
       const rows = appState.classes.map((cls, i) => {
         const st = calcClassStats(cls, mode, d);
         sSt += st.totalStudents; sP += st.present; sL += st.late; sE += st.excused; sA += st.absent;
-        return `<tr class="hover:bg-slate-50"><td class="px-4 py-3">${i + 1}</td><td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-emerald-50 text-[#0f5132] text-xs font-semibold">${escapeHtml(getLevelLabel(cls.level))}</span></td><td class="px-4 py-3 font-semibold">${escapeHtml(cls.name)}</td><td class="px-4 py-3">${escapeHtml(cls.venue || '-')}</td><td class="px-4 py-3">${escapeHtml(formatTeachers(cls))}</td><td class="px-4 py-3 text-center font-semibold">${st.totalTeachers}</td><td class="px-4 py-3">${escapeHtml(cls.teacherPhone)}</td><td class="px-4 py-3 text-center">${st.totalStudents}</td><td class="px-4 py-3 text-center text-emerald-700 font-semibold">${st.present}</td><td class="px-4 py-3 text-center text-amber-700 font-semibold">${st.late}</td><td class="px-4 py-3 text-center text-blue-700 font-semibold">${st.excused}</td><td class="px-4 py-3 text-center text-rose-700 font-semibold">${st.absent}</td><td class="px-4 py-3 text-center font-bold text-[#0f5132]">${st.rate}%</td><td class="px-4 py-3 text-right"><button onclick="appState.currentClassId='${cls.id}';switchTab('attendance');" class="px-2.5 py-1.5 rounded bg-emerald-50 text-[#0f5132] text-xs font-semibold">${isKm ? 'បើក' : 'Xem lớp'}</button></td></tr>`;
+        return `<tr><td class="text-slate-600">${i + 1}</td><td class="whitespace-nowrap"><span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-[#0f5132] text-[11px] font-semibold">${escapeHtml(getLevelLabel(cls.level))}</span></td><td class="font-semibold whitespace-nowrap">${escapeHtml(cls.name)}</td><td class="whitespace-nowrap">${escapeHtml(cls.venue || '-')}</td><td>${escapeHtml(formatTeachers(cls))}</td><td class="text-center font-semibold">${st.totalTeachers}</td><td class="whitespace-nowrap">${escapeHtml(cls.teacherPhone)}</td><td class="text-center">${st.totalStudents}</td><td class="text-center text-emerald-700 font-semibold">${st.present}</td><td class="text-center text-amber-700 font-semibold">${st.late}</td><td class="text-center text-blue-700 font-semibold">${st.excused}</td><td class="text-center text-rose-700 font-semibold">${st.absent}</td><td class="text-center font-bold text-[#0f5132]">${st.rate}%</td><td class="text-right whitespace-nowrap"><button onclick="appState.currentClassId='${cls.id}';switchTab('attendance');" class="px-2 py-1 rounded bg-emerald-100 hover:bg-emerald-200 text-[#0f5132] text-[11px] font-semibold">${isKm ? 'បើក' : 'Xem lớp'}</button></td></tr>`;
       }).join('');
       document.getElementById('overviewTableBody').innerHTML = rows;
 
@@ -972,8 +990,8 @@
       document.getElementById('btnMarkAllPresent').classList.toggle('hidden', !editable);
 
       document.getElementById('attendanceThead').innerHTML = isKm
-        ? '<tr><th class="px-4 py-3">ល.រ</th><th class="px-4 py-3">លេខសិស្ស/កុមារ</th><th class="px-4 py-3">ឈ្មោះ</th><th class="px-4 py-3">ភេទ</th><th class="px-4 py-3">ស្ថានភាព</th><th class="px-4 py-3">កំណត់សម្គាល់</th><th class="px-4 py-3 text-right">លម្អិត</th></tr>'
-        : '<tr><th class="px-4 py-3">STT</th><th class="px-4 py-3">Mã học sinh/ trẻ</th><th class="px-4 py-3">Họ và tên</th><th class="px-4 py-3">Giới tính</th><th class="px-4 py-3">Trạng thái</th><th class="px-4 py-3">Ghi chú</th><th class="px-4 py-3 text-right">Chi tiết</th></tr>';
+        ? '<tr><th>ល.រ</th><th>លេខសិស្ស/កុមារ</th><th>ឈ្មោះ</th><th>ភេទ</th><th>ស្ថានភាព</th><th>កំណត់សម្គាល់</th><th class="text-right">លម្អិត</th></tr>'
+        : '<tr><th>STT</th><th>Mã HS/Trẻ</th><th>Họ và tên</th><th>Giới tính</th><th>Trạng thái</th><th>Ghi chú</th><th class="text-right">Chi tiết</th></tr>';
 
       if (!cls || !cls.students.length) {
         document.getElementById('attendanceCards').innerHTML = '';
@@ -994,9 +1012,9 @@
         ].map(([st, lbl, col]) => {
           const active = rec.status === st;
           const dis = editable ? '' : 'disabled opacity-60 cursor-not-allowed';
-          return `<button ${dis} onclick="setAttendance('${s.id}','${st}')" class="px-2.5 py-1.5 rounded border text-xs font-medium ${active ? `bg-${col}-600 text-white border-${col}-600` : 'bg-white text-slate-700 border-slate-200'}">${lbl}</button>`;
+          return `<button ${dis} onclick="setAttendance('${s.id}','${st}')" class="px-2 py-1 rounded border text-[11px] font-medium ${active ? `bg-${col}-600 text-white border-${col}-600` : 'bg-white text-slate-700 border-slate-200'}">${lbl}</button>`;
         }).join('');
-        return `<tr><td class="px-4 py-3">${idx + 1}</td><td class="px-4 py-3 font-mono text-xs">${escapeHtml(s.code)}</td><td class="px-4 py-3 font-medium">${escapeHtml(s.name)}</td><td class="px-4 py-3">${escapeHtml(s.gender)}</td><td class="px-4 py-3"><div class="flex flex-wrap gap-1">${opts}</div></td><td class="px-4 py-3"><input ${editable ? '' : 'disabled'} value="${escapeHtml(rec.note)}" onchange="setAttendanceNote('${s.id}',this.value)" class="h-9 px-2.5 rounded border border-slate-200 text-xs w-full min-w-[130px]" /></td><td class="px-4 py-3 text-right"><button onclick="openDetailModal('${s.id}')" class="text-xs text-[#0f5132] font-semibold hover:underline">${isKm ? 'លម្អិត' : 'Chi tiết'}</button></td></tr>`;
+        return `<tr><td class="text-slate-600">${idx + 1}</td><td class="font-mono text-[11px] whitespace-nowrap">${escapeHtml(s.code)}</td><td class="font-medium whitespace-nowrap">${escapeHtml(s.name)}</td><td class="whitespace-nowrap">${escapeHtml(s.gender)}</td><td><div class="flex flex-wrap gap-1">${opts}</div></td><td><input ${editable ? '' : 'disabled'} value="${escapeHtml(rec.note)}" onchange="setAttendanceNote('${s.id}',this.value)" class="h-7 px-2 rounded border border-slate-300 text-xs w-full min-w-[120px] bg-white" /></td><td class="text-right whitespace-nowrap"><button onclick="openDetailModal('${s.id}')" class="text-[11px] text-[#0f5132] font-semibold hover:underline">${isKm ? 'លម្អិត' : 'Chi tiết'}</button></td></tr>`;
       }).join('');
 
       const cards = [[t('present'), p], [t('late'), l], [t('excused'), e], [t('absent'), a], [isKm ? 'សិស្ស/កុមារ' : 'học sinh/ trẻ', cls.students.length]];
@@ -1055,14 +1073,14 @@
       document.getElementById('btnAddStudent').classList.toggle('hidden', !editable);
       document.getElementById('lblImportExcel').classList.toggle('hidden', !editable);
       document.getElementById('studentsThead').innerHTML = isKm
-        ? '<tr><th class="px-4 py-3">ល.រ</th><th class="px-4 py-3">លេខសិស្ស/កុមារ</th><th class="px-4 py-3">ឈ្មោះ</th><th class="px-4 py-3">ថ្ងៃកំណើត</th><th class="px-4 py-3">ភេទ</th><th class="px-4 py-3">លេខទូរស័ព្ទ</th><th class="px-4 py-3 text-right">សកម្មភាព</th></tr>'
-        : '<tr><th class="px-4 py-3">STT</th><th class="px-4 py-3">Mã học sinh/ trẻ</th><th class="px-4 py-3">Họ và tên</th><th class="px-4 py-3">Ngày sinh</th><th class="px-4 py-3">Giới tính</th><th class="px-4 py-3">Số điện thoại khẩn cấp</th><th class="px-4 py-3 text-right">Thao tác</th></tr>';
+        ? '<tr><th>ល.រ</th><th>លេខសិស្ស/កុមារ</th><th>ឈ្មោះ</th><th>ថ្ងៃកំណើត</th><th>ភេទ</th><th>លេខទូរស័ព្ទ</th><th class="text-right">សកម្មភាព</th></tr>'
+        : '<tr><th>STT</th><th>Mã HS/Trẻ</th><th>Họ và tên</th><th>Ngày sinh</th><th>Giới tính</th><th>SĐT khẩn cấp</th><th class="text-right">Thao tác</th></tr>';
       if (!cls || !cls.students.length) { document.getElementById('studentsTableBody').innerHTML = ''; return; }
       document.getElementById('studentsTableBody').innerHTML = cls.students.map((s, i) => `
-        <tr><td class="px-4 py-3">${i + 1}</td><td class="px-4 py-3 font-mono text-xs">${escapeHtml(s.code)}</td><td class="px-4 py-3 font-medium">${escapeHtml(s.name)}</td><td class="px-4 py-3">${escapeHtml(s.dob)}</td><td class="px-4 py-3">${escapeHtml(s.gender)}</td><td class="px-4 py-3">${escapeHtml(s.phone)}</td>
-        <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
-          <button onclick="openDetailModal('${s.id}')" class="text-xs text-[#0f5132] font-semibold">${isKm ? 'លម្អិត' : 'Chi tiết'}</button>
-          ${editable ? `<button onclick="openStudentModal('edit','${s.id}')" class="text-xs text-amber-700 font-semibold">${isKm ? 'កែ' : 'Sửa'}</button><button onclick="deleteStudent('${s.id}')" class="text-xs text-rose-600 font-semibold">${isKm ? 'លុប' : 'Xóa'}</button>` : ''}
+        <tr><td class="text-slate-600">${i + 1}</td><td class="font-mono text-[11px] whitespace-nowrap">${escapeHtml(s.code)}</td><td class="font-medium whitespace-nowrap">${escapeHtml(s.name)}</td><td class="whitespace-nowrap">${escapeHtml(s.dob)}</td><td class="whitespace-nowrap">${escapeHtml(s.gender)}</td><td class="whitespace-nowrap">${escapeHtml(s.phone)}</td>
+        <td class="text-right space-x-2 whitespace-nowrap">
+          <button onclick="openDetailModal('${s.id}')" class="text-[11px] text-[#0f5132] font-semibold">${isKm ? 'លម្អិត' : 'Chi tiết'}</button>
+          ${editable ? `<button onclick="openStudentModal('edit','${s.id}')" class="text-[11px] text-amber-700 font-semibold">${isKm ? 'កែ' : 'Sửa'}</button><button onclick="deleteStudent('${s.id}')" class="text-[11px] text-rose-600 font-semibold">${isKm ? 'លុប' : 'Xóa'}</button>` : ''}
         </td></tr>
       `).join('');
     }
@@ -1246,7 +1264,7 @@
         return `<tr><td>${i + 1}</td><td>${escapeHtml(s.code)}</td><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.gender)}</td><td>${escapeHtml(t(rec.status) || '-')}</td><td>${escapeHtml(rec.note || '')}</td></tr>`;
       }).join('');
       const win = window.open('', '_blank');
-      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700&family=Noto+Sans+Khmer:wght@400;700&display=swap" rel="stylesheet"><style>body{font-family:"Be Vietnam Pro","Noto Sans Khmer",sans-serif;padding:24px}h2{color:#0f5132;margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#0f5132;color:#fff}</style></head><body><h2>${escapeHtml(t('title'))}</h2><div>${escapeHtml(cls.name)} (${escapeHtml(getLevelLabel(cls.level))}) • ${escapeHtml(t('venueLabel'))}: ${escapeHtml(cls.venue || '-')} • ${escapeHtml(t('teacherLabel'))}: ${escapeHtml(formatTeachers(cls))} • ${d}</div><table><thead><tr><th>STT</th><th>Mã học sinh/ trẻ</th><th>Họ tên</th><th>Giới tính</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead><tbody>${rowsHtml}</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700&family=Noto+Sans+Khmer:wght@400;700&display=swap" rel="stylesheet"><style>body{font-family:"Be Vietnam Pro","Noto Sans Khmer",sans-serif;padding:24px}h2{color:#0f5132;margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left}th{background:#0f5132;color:#fff}</style></head><body><h2>${escapeHtml(t('title'))}</h2><div>${escapeHtml(cls.name)} (${escapeHtml(getLevelLabel(cls.level))}) • ${escapeHtml(t('venueLabel'))}: ${escapeHtml(cls.venue || '-')} • ${escapeHtml(t('teacherLabel'))}: ${escapeHtml(formatTeachers(cls))} • ${d}</div><table><thead><tr><th>STT</th><th>Mã học sinh/ trẻ</th><th>Họ tên</th><th>Giới tính</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead><tbody>${rowsHtml}</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
       win.document.close();
     }
 
@@ -1295,7 +1313,7 @@
           const data = { name: String(x[0]).trim(), dob: String(x[1]).trim(), gender, code: String(x[3]).trim(), fatherName: String(x[4]).trim(), fatherWork: String(x[5]).trim(), motherName: String(x[6]).trim(), motherWork: String(x[7]).trim(), phone: String(x[8]).trim() };
           return { rowNum: i + 2, isValid: Boolean(data.name && data.code && data.phone), data };
         });
-        document.getElementById('importPreviewBody').innerHTML = pendingImportRows.map(p => `<tr class="${p.isValid ? '' : 'bg-rose-50'}"><td class="p-2">${p.rowNum}</td><td class="p-2">${escapeHtml(p.data.code)}</td><td class="p-2">${escapeHtml(p.data.name)}</td><td class="p-2">${escapeHtml(p.data.dob)}</td><td class="p-2">${escapeHtml(p.data.gender)}</td><td class="p-2">${escapeHtml(p.data.phone)}</td><td class="p-2">${p.isValid ? 'OK' : 'Lỗi'}</td></tr>`).join('');
+        document.getElementById('importPreviewBody').innerHTML = pendingImportRows.map(p => `<tr class="${p.isValid ? '' : 'bg-rose-50'}"><td>${p.rowNum}</td><td>${escapeHtml(p.data.code)}</td><td>${escapeHtml(p.data.name)}</td><td>${escapeHtml(p.data.dob)}</td><td>${escapeHtml(p.data.gender)}</td><td>${escapeHtml(p.data.phone)}</td><td>${p.isValid ? 'OK' : 'Lỗi'}</td></tr>`).join('');
         const m = document.getElementById('importPreviewModal'); m.classList.remove('hidden'); m.classList.add('flex');
       };
       r.readAsArrayBuffer(f);
