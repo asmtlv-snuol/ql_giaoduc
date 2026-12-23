@@ -42,15 +42,15 @@
       background: #e9f5ec;
       border: 1px solid #95d5b2;
       border-radius: 0.9rem;
-      padding: 0.65rem 0.75rem;
+      padding: 0.6rem 0.75rem;
     }
     .mint-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.35rem;
-      min-height: 2.5rem;
-      padding: 0 0.75rem;
+      min-height: 2.25rem;
+      padding: 0 0.7rem;
       border-radius: 0.55rem;
       font-weight: 600;
       font-size: 0.8125rem;
@@ -62,22 +62,32 @@
       touch-action: manipulation;
     }
     .mint-btn:hover { background: #b7e4c7; }
-    .mint-btn.active-auto {
-      background: #0f5132;
-      color: #ffffff;
-      border-color: #0f5132;
-    }
     .mint-btn-danger:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.55rem;
+      color: #0b3d26;
+      background: #d8f3dc;
+      border: 1px solid #74c69d;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+    .icon-btn:hover { background: #b7e4c7; }
+    .icon-btn.danger:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
     .tab-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.45rem;
-      min-height: 2.5rem;
-      padding: 0.5rem 0.9rem;
-      border-radius: 0.6rem;
+      gap: 0.4rem;
+      min-height: 2.25rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 0.55rem;
       font-weight: 600;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: #0b3d26;
       background: #d8f3dc;
       border: 1px solid #74c69d;
@@ -103,8 +113,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 46px;
-      height: 38px;
+      width: 44px;
+      height: 36px;
       border: none;
       opacity: 0.38;
       filter: saturate(0.55);
@@ -141,10 +151,24 @@
     .data-table tbody tr:last-child td { border-bottom: none; }
     .data-table tbody tr:nth-child(even) { background-color: #f8fafc; }
     .data-table tbody tr:hover { background-color: #ecfdf5; }
+    .menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: #1e293b;
+      text-align: left;
+      transition: background 0.12s ease;
+    }
+    .menu-item:hover { background: #ecfdf5; color: #0f5132; }
     @media (max-width: 639px) {
       input, select, textarea { font-size: 16px !important; }
       .agri-header { position: static; }
-      .mint-panel { padding: 0.55rem; }
+      .mint-panel { padding: 0.5rem; }
       .data-table th, .data-table td { padding: 5px 6px; }
     }
     @media print {
@@ -185,7 +209,7 @@
       <form onsubmit="handleLogin(event)" class="p-5 sm:p-6 space-y-4">
         <div>
           <label id="lblLoginId" class="block text-sm font-semibold text-slate-700 mb-1">ID tài khoản</label>
-          <input id="loginIdInput" type="text" required autocomplete="username" placeholder="ID" class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700" />
+          <input id="loginIdInput" type="text" required autocomplete="username" placeholder="admin / gv_snuol" class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700" />
         </div>
         <div>
           <label id="lblLoginPass" class="block text-sm font-semibold text-slate-700 mb-1">Mật khẩu</label>
@@ -193,8 +217,9 @@
         </div>
         <p id="loginError" class="text-xs text-rose-600 hidden"></p>
         <button id="btnLoginSubmit" type="submit" class="w-full h-11 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white font-semibold text-sm transition">Đăng nhập</button>
-        <div class="text-xs text-slate-600 bg-slate-50 rounded-lg p-3 border border-slate-200 text-center">
+        <div class="text-xs text-slate-600 bg-slate-50 rounded-lg p-3 border border-slate-200 text-center space-y-1">
           <div id="loginHintTitle" class="font-semibold text-slate-700">Liên hệ với Bộ phận nghiệp vụ An sinh để cấp tài khoản</div>
+          <div class="text-[11px] text-slate-500">Demo: <b>admin / admin123</b> • <b>gv_snuol / 123456</b></div>
         </div>
       </form>
     </div>
@@ -203,21 +228,21 @@
   <!-- ỨNG DỤNG CHÍNH -->
   <div id="appShell" class="hidden">
     <header class="agri-header text-white sticky top-0 z-30 shadow-md no-print">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 space-y-2 sm:space-y-2.5">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 space-y-2">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span class="inline-flex items-center bg-white rounded-md px-2 py-1 shadow-sm shrink-0">
                 <span class="thaco-wordmark text-xs sm:text-base">THACO AGRI</span>
               </span>
-              <h1 id="appTitle" class="text-sm sm:text-lg font-bold tracking-tight leading-snug">Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol</h1>
-              <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-medium bg-white/15 text-white">
-                <span class="w-2 h-2 rounded-full bg-amber-300"></span>
-                <span id="syncText">Đang khởi tạo...</span>
+              <h1 id="appTitle" class="text-sm sm:text-base font-bold tracking-tight leading-snug">Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol</h1>
+              <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-white/15 text-white">
+                <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+                <span id="syncText">Chế độ cục bộ</span>
               </span>
               <span id="autoBackupStatus" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-black/25 text-emerald-100"></span>
             </div>
-            <p id="appSubtitle" class="hidden sm:block text-xs text-emerald-100/90 mt-1">Theo dõi chuyên cần, hồ sơ học sinh/ trẻ &amp; thống kê toàn Khu liên hợp nông nghiệp Snuol</p>
+            <p id="appSubtitle" class="hidden sm:block text-xs text-emerald-100/90 mt-0.5">Theo dõi chuyên cần, hồ sơ học sinh/ trẻ &amp; thống kê toàn Khu liên hợp nông nghiệp Snuol</p>
           </div>
 
           <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
@@ -239,57 +264,91 @@
               </button>
             </div>
 
-            <div class="flex items-center gap-1.5 sm:gap-2">
-              <span id="currentUserPill" class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-lg bg-white/12 border border-white/20 text-[11px] sm:text-xs font-medium inline-flex items-center gap-1.5 truncate max-w-[140px] sm:max-w-none"></span>
-              <button id="btnAccountsModal" onclick="openAccountsModal()" class="hidden h-9 sm:h-10 px-2.5 sm:px-3 rounded-lg btn-gold text-xs sm:text-sm inline-flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5">
+              <span id="currentUserPill" class="h-9 px-2.5 rounded-lg bg-white/12 border border-white/20 text-[11px] sm:text-xs font-medium inline-flex items-center gap-1.5 truncate max-w-[145px] sm:max-w-none"></span>
+              <button id="btnAccountsModal" onclick="openAccountsModal()" class="hidden h-9 px-2.5 rounded-lg btn-gold text-xs sm:text-sm inline-flex items-center gap-1.5">
                 <i data-lucide="shield-check" class="w-4 h-4"></i> <span id="txtAccounts">Tài khoản</span>
               </button>
-              <button onclick="logout()" class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
-                <i data-lucide="log-out" class="w-4 h-4"></i> <span id="txtLogout">Đăng xuất</span>
+              <button onclick="logout()" class="h-9 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5" title="Đăng xuất">
+                <i data-lucide="log-out" class="w-4 h-4"></i> <span id="txtLogout" class="hidden sm:inline">Đăng xuất</span>
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Khung màu xanh lá nhạt: chọn lớp, thao tác & tabs -->
-        <div class="mint-panel space-y-2 sm:space-y-2.5">
-          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
-              <select id="classSelect" onchange="onChangeClass()" class="col-span-2 sm:col-span-1 h-10 sm:h-9 px-3 rounded-lg bg-white text-slate-800 border border-[#74c69d] text-sm font-semibold sm:min-w-[200px] focus:outline-none"></select>
-              <button id="btnCreateClass" onclick="openClassModal('create')" class="h-10 sm:h-9 px-3 rounded-lg btn-gold text-xs sm:text-sm inline-flex items-center justify-center gap-1">
+        <!-- Khung màu xanh lá nhạt: đơn giản hóa nút & gom nhóm Sao lưu & Đồng bộ -->
+        <div class="mint-panel space-y-2">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <!-- Nhóm chọn lớp gọn gàng: Dropdown + Tạo lớp + icon Sửa / Xóa -->
+            <div class="flex items-center gap-1.5 min-w-0">
+              <select id="classSelect" onchange="onChangeClass()" class="h-9 px-2.5 rounded-lg bg-white text-slate-800 border border-[#74c69d] text-xs sm:text-sm font-semibold min-w-0 flex-1 sm:flex-initial sm:min-w-[230px] focus:outline-none"></select>
+              <button id="btnCreateClass" onclick="openClassModal('create')" class="h-9 px-2.5 sm:px-3 rounded-lg btn-gold text-xs sm:text-sm inline-flex items-center justify-center gap-1 shrink-0">
                 <i data-lucide="plus" class="w-4 h-4"></i> <span id="txtCreateClass">Tạo lớp</span>
               </button>
-              <button id="btnEditClass" onclick="openClassModal('edit')" class="mint-btn">
-                <i data-lucide="pencil" class="w-3.5 h-3.5"></i> <span id="txtEditClass">Sửa lớp</span>
+              <button id="btnEditClass" onclick="openClassModal('edit')" class="icon-btn shrink-0" title="Sửa lớp" aria-label="Sửa lớp">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
               </button>
-              <button id="btnDeleteClass" onclick="deleteCurrentClass()" class="mint-btn mint-btn-danger">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span id="txtDeleteClass">Xóa lớp</span>
+              <button id="btnDeleteClass" onclick="deleteCurrentClass()" class="icon-btn danger shrink-0" title="Xóa lớp" aria-label="Xóa lớp">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
 
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
-              <button onclick="syncFromCloud(true)" class="mint-btn">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> <span id="txtSync">Đồng bộ</span>
+            <!-- Menu Dropdown gom gọn: Sao lưu & Đồng bộ -->
+            <div class="relative self-end sm:self-auto" id="backupMenuWrap">
+              <button type="button" id="btnBackupMenu" onclick="toggleBackupMenu(event)" class="h-9 px-3 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="database-backup" class="w-4 h-4"></i>
+                <span id="txtBackupMenu">Sao lưu &amp; Đồng bộ</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
               </button>
-              <button id="btnAutoFolder" onclick="toggleFolderAutoBackup()" class="mint-btn">
-                <i data-lucide="folder-sync" class="w-3.5 h-3.5"></i> <span id="txtAutoFolder">Tự động lưu</span>
-              </button>
-              <button id="btnSnapshotHistory" onclick="openSnapshotModal()" class="mint-btn">
-                <i data-lucide="history" class="w-3.5 h-3.5"></i> <span id="txtSnapshots">Lịch sử lưu</span>
-              </button>
-              <button onclick="exportBackupJSON()" class="min-h-[2.5rem] sm:min-h-[2.25rem] px-2.5 sm:px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i> <span id="txtBackup">Sao lưu JSON</span>
-              </button>
-              <label id="lblRestoreJson" class="mint-btn cursor-pointer">
-                <i data-lucide="upload" class="w-3.5 h-3.5"></i> <span id="txtRestore">Khôi phục</span>
-                <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
-              </label>
+
+              <div id="backupDropdown" class="hidden absolute right-0 mt-1.5 w-72 bg-white rounded-xl border border-slate-200 shadow-2xl p-2 z-50 text-slate-800">
+                <div class="px-2.5 py-2 mb-1 rounded-lg bg-emerald-50 border border-emerald-100 text-[11px] space-y-0.5">
+                  <div class="font-semibold text-[#0f5132] flex items-center gap-1.5">
+                    <i data-lucide="folder" class="w-3.5 h-3.5"></i>
+                    <span id="lblMenuFolderTitle">Thư mục tự động lưu:</span>
+                  </div>
+                  <div id="menuFolderName" class="text-slate-600 truncate font-medium">Chưa chọn thư mục</div>
+                </div>
+
+                <button type="button" onclick="closeBackupMenu(); syncFromCloud(true)" class="menu-item">
+                  <i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-700"></i>
+                  <span id="txtSync">Đồng bộ đám mây</span>
+                </button>
+
+                <button type="button" id="btnAutoFolder" onclick="toggleFolderAutoBackup()" class="menu-item">
+                  <i data-lucide="folder-sync" class="w-4 h-4 text-emerald-700"></i>
+                  <span id="txtAutoFolder">Tự động lưu: Tắt</span>
+                </button>
+
+                <button type="button" id="btnChangeFolder" onclick="changeBackupFolder()" class="menu-item">
+                  <i data-lucide="folder-open" class="w-4 h-4 text-amber-600"></i>
+                  <span id="txtChangeFolder">Đổi thư mục lưu</span>
+                </button>
+
+                <button type="button" id="btnSnapshotHistory" onclick="closeBackupMenu(); openSnapshotModal()" class="menu-item">
+                  <i data-lucide="history" class="w-4 h-4 text-sky-700"></i>
+                  <span id="txtSnapshots">Lịch sử lưu (IndexedDB)</span>
+                </button>
+
+                <div class="my-1.5 border-t border-slate-100"></div>
+
+                <button type="button" onclick="closeBackupMenu(); exportBackupJSON()" class="menu-item">
+                  <i data-lucide="download" class="w-4 h-4 text-emerald-700"></i>
+                  <span id="txtBackup">Tải file sao lưu JSON</span>
+                </button>
+
+                <label id="lblRestoreJson" class="menu-item cursor-pointer">
+                  <i data-lucide="upload" class="w-4 h-4 text-slate-600"></i>
+                  <span id="txtRestore">Khôi phục từ file JSON</span>
+                  <input type="file" accept=".json" class="hidden" onchange="closeBackupMenu(); importBackupJSON(event)" />
+                </label>
+              </div>
             </div>
           </div>
 
           <div class="pt-2 border-t border-[#95d5b2] flex flex-col md:flex-row md:items-center md:justify-between gap-2">
             <div id="teacherInfoBar" class="text-xs text-[#0b3d26] flex flex-wrap items-center gap-x-3 gap-y-1"></div>
-            <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 md:pb-0">
+            <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 md:pb-0">
               <button id="tabBtn-overview" onclick="switchTab('overview')" class="tab-btn active shrink-0">
                 <i data-lucide="bar-chart-3" class="w-4 h-4"></i> <span id="txtTabOverview">Thống kê chung</span>
               </button>
@@ -305,15 +364,15 @@
       </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5">
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-5 space-y-4">
       <!-- TAB 1: THỐNG KÊ CHUNG -->
-      <section id="tab-overview" class="space-y-4 sm:space-y-5">
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2 shadow-sm no-print">
-          <select id="overviewFilter" onchange="renderOverview()" class="h-10 sm:h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white w-full sm:w-auto">
+      <section id="tab-overview" class="space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2 shadow-sm no-print">
+          <select id="overviewFilter" onchange="renderOverview()" class="h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white w-full sm:w-auto">
             <option value="currentDate" id="optCurrentDate">Theo ngày đang chọn</option>
             <option value="allDates" id="optAllDates">Tất cả các ngày đã điểm danh</option>
           </select>
-          <button onclick="exportOverviewCSV()" class="h-10 sm:h-9 px-3.5 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 w-full sm:w-auto">
+          <button onclick="exportOverviewCSV()" class="h-9 px-3.5 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 w-full sm:w-auto">
             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> <span id="txtExportOverviewCsv">Xuất CSV thống kê</span>
           </button>
         </div>
@@ -329,24 +388,24 @@
       </section>
 
       <!-- TAB 2: ĐIỂM DANH -->
-      <section id="tab-attendance" class="hidden space-y-4 sm:space-y-5">
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 shadow-sm">
+      <section id="tab-attendance" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 shadow-sm">
           <div class="flex flex-wrap items-center gap-2">
             <label id="lblAttDate" class="text-xs sm:text-sm font-semibold text-slate-700">Ngày điểm danh:</label>
-            <input type="date" id="attendanceDate" onchange="onChangeDate()" class="h-10 sm:h-9 px-3 rounded-lg border border-slate-300 text-sm" />
+            <input type="date" id="attendanceDate" onchange="onChangeDate()" class="h-9 px-3 rounded-lg border border-slate-300 text-sm" />
             <span id="lockStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold"></span>
-            <button id="btnMarkAllPresent" onclick="markAllPresent()" class="h-10 sm:h-9 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-medium flex-1 sm:flex-initial">
+            <button id="btnMarkAllPresent" onclick="markAllPresent()" class="h-9 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-medium flex-1 sm:flex-initial">
               <span id="txtMarkAll">Tất cả Có mặt</span>
             </button>
-            <button id="btnCompleteAttendance" onclick="toggleCompleteAttendance()" class="h-10 sm:h-9 px-3.5 rounded-lg btn-gold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-initial">
+            <button id="btnCompleteAttendance" onclick="toggleCompleteAttendance()" class="h-9 px-3.5 rounded-lg btn-gold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-initial">
               <i data-lucide="lock" class="w-4 h-4"></i> <span id="txtCompleteAttendance">Hoàn thành điểm danh</span>
             </button>
           </div>
           <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 no-print">
-            <button onclick="exportAttendanceExcel()" class="h-10 sm:h-9 px-3.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5">
+            <button onclick="exportAttendanceExcel()" class="h-9 px-3.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5">
               <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> <span id="txtExportExcel">Xuất Excel</span>
             </button>
-            <button onclick="exportAttendancePDF()" class="h-10 sm:h-9 px-3.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5">
+            <button onclick="exportAttendancePDF()" class="h-9 px-3.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5">
               <i data-lucide="printer" class="w-4 h-4"></i> <span id="txtExportPdf">Xuất PDF</span>
             </button>
           </div>
@@ -363,24 +422,24 @@
       </section>
 
       <!-- TAB 3: DANH SÁCH HỌC SINH/ TRẺ -->
-      <section id="tab-students" class="hidden space-y-4 sm:space-y-5">
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 shadow-sm">
+      <section id="tab-students" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3 shadow-sm">
           <div>
             <h2 id="studentsHeading" class="text-sm sm:text-base font-bold text-[#0f5132]">Danh sách học sinh/ trẻ</h2>
             <p id="studentsSub" class="text-xs text-slate-500">Quản lý đầy đủ 9 trường thông tin bắt buộc (ប Nam / ស Nữ)</p>
           </div>
           <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 no-print">
-            <button id="btnAddStudent" onclick="openStudentModal('create')" class="h-10 sm:h-9 px-3.5 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5">
+            <button id="btnAddStudent" onclick="openStudentModal('create')" class="h-9 px-3.5 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5">
               <i data-lucide="user-plus" class="w-4 h-4"></i> <span id="txtAddStudent">Thêm học sinh/ trẻ</span>
             </button>
-            <button onclick="downloadExcelTemplate()" class="h-10 sm:h-9 px-3.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5">
+            <button onclick="downloadExcelTemplate()" class="h-9 px-3.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5">
               <i data-lucide="download" class="w-4 h-4"></i> <span id="txtTemplate">Mẫu Excel</span>
             </button>
-            <label id="lblImportExcel" class="h-10 sm:h-9 px-3.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer">
+            <label id="lblImportExcel" class="h-9 px-3.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer">
               <i data-lucide="upload" class="w-4 h-4"></i> <span id="txtImportExcel">Nhập Excel</span>
               <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImport(event)" />
             </label>
-            <button onclick="exportStudentsCSV()" class="h-10 sm:h-9 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 inline-flex items-center justify-center gap-1.5">
+            <button onclick="exportStudentsCSV()" class="h-9 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 inline-flex items-center justify-center gap-1.5">
               <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-700"></i> <span id="txtExportStudentsCsv">Xuất CSV</span>
             </button>
           </div>
@@ -395,6 +454,21 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- MODAL THÔNG BÁO (THAY THẾ alert/confirm) -->
+  <div id="noticeModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-[70] p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-4 py-3 bg-[#0f5132] text-white font-bold text-sm flex items-center justify-between">
+        <span id="noticeTitle">Thông báo</span>
+        <button onclick="closeNoticeModal(false)"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="noticeMessage" class="p-4 text-sm text-slate-700 leading-relaxed"></div>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+        <button id="noticeCancelBtn" onclick="closeNoticeModal(false)" class="hidden h-9 px-3.5 rounded-lg border border-slate-300 bg-white text-sm">Hủy</button>
+        <button id="noticeOkBtn" onclick="closeNoticeModal(true)" class="h-9 px-4 rounded-lg bg-[#0f5132] text-white text-sm font-semibold">Đóng</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL: LỊCH SỬ SNAPSHOT INDEXEDDB -->
@@ -533,7 +607,7 @@
       </div>
       <div class="table-scroll flex-1">
         <table class="data-table w-full text-left min-w-[560px]">
-          <thead class="bg-slate-50 border-b"><tr><th class="p-2">STT</th><th class="p-2">Mã</th><th class="p-2">Tên</th><th class="p-2">Ngày sinh</th><th class="p-2">Giới tính</th><th class="p-2">Số điện thoại</th><th class="p-2">Trạng thái</th></tr></thead>
+          <thead class="bg-slate-50 border-b"><tr><th>STT</th><th>Mã</th><th>Tên</th><th>Ngày sinh</th><th>Giới tính</th><th>Số điện thoại</th><th>Trạng thái</th></tr></thead>
           <tbody id="importPreviewBody"></tbody>
         </table>
       </div>
@@ -545,13 +619,20 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://lndlatdyviilnsnypifn.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_1zG_roLCDWE55HDbCpxP7g_dSb6v3QG';
+    // =========================================================================
+    // CẤU HÌNH SUPABASE (ĐIỀN SAU KHI CẦN ĐỒNG BỘ ĐÁM MÂY)
+    // Mặc định để trống -> chạy mượt ở chế độ cục bộ (localStorage + IndexedDB)
+    // =========================================================================
+    const SUPABASE_URL = '';
+    const SUPABASE_KEY = '';
+
     const LOCAL_BACKUP_KEY = 'attendance_app_snuol_v2_backup';
     const IDB_NAME = 'attendance_snuol_backup_db';
     const IDB_STORE = 'snapshots';
     const MAX_SNAPSHOTS = 14;
-    const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+    const supabaseClient = (SUPABASE_URL && SUPABASE_KEY && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
 
     const I18N = {
       vi: {
@@ -562,8 +643,15 @@
         loginErr: 'Sai ID hoặc mật khẩu.',
         roleAdmin: 'Quản lý', roleUser: 'Người dùng',
         accounts: 'Tài khoản', logout: 'Đăng xuất',
-        createClass: 'Tạo lớp', editClass: 'Sửa lớp', deleteClass: 'Xóa lớp',
-        sync: 'Đồng bộ', autoFolder: 'Tự động lưu', snapshots: 'Lịch sử lưu', backup: 'Sao lưu JSON', restore: 'Khôi phục',
+        createClass: 'Tạo lớp',
+        backupMenu: 'Sao lưu & Đồng bộ',
+        menuFolderTitle: 'Thư mục tự động lưu:',
+        noFolderSelected: 'Chưa chọn thư mục',
+        sync: 'Đồng bộ đám mây',
+        changeFolder: 'Đổi thư mục lưu',
+        snapshots: 'Lịch sử lưu (IndexedDB)',
+        backup: 'Tải file sao lưu JSON',
+        restore: 'Khôi phục từ file JSON',
         tabOverview: 'Thống kê chung', tabAttendance: 'Điểm danh', tabStudents: 'Danh sách học sinh/ trẻ',
         optCurrentDate: 'Theo ngày đang chọn', optAllDates: 'Tất cả các ngày đã điểm danh',
         exportOverviewCsv: 'Xuất CSV thống kê',
@@ -579,8 +667,8 @@
         levelPrimary: 'Tiểu học', levelKindergarten: 'Mẫu giáo',
         noPermMsg: 'Chỉ tài khoản Quản lý mới có quyền thực hiện thao tác này.',
         lockedMsg: 'Ngày này đã bấm Hoàn thành. Chỉ Quản lý mới có quyền sửa.',
-        autoOff: 'Tự động lưu: Tắt', autoReady: 'Tự động lưu: Bật', autoNeedPerm: 'Tự động lưu: Cần cấp quyền thư mục',
-        autoUnsupported: 'Trình duyệt không hỗ trợ ghi thư mục trực tiếp (dùng Chrome/Edge máy tính).'
+        autoOff: 'Tự động lưu: Tắt', autoReady: 'Tự động lưu: Bật', autoNeedPerm: 'Tự động lưu: Cần cấp quyền',
+        autoUnsupported: 'Trình duyệt không hỗ trợ ghi thư mục trực tiếp (vui lòng dùng Chrome/Edge máy tính).'
       },
       km: {
         title: 'គ្រប់គ្រងមត្តេយ្យសិក្សា និងថ្នាក់រៀន តំបន់កសិកម្មរួម ស្នួល',
@@ -590,8 +678,15 @@
         loginErr: 'ID ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។',
         roleAdmin: 'អ្នកគ្រប់គ្រង', roleUser: 'អ្នកប្រើប្រាស់',
         accounts: 'គណនី', logout: 'ចាកចេញ',
-        createClass: 'បង្កើតថ្នាក់', editClass: 'កែថ្នាក់', deleteClass: 'លុបថ្នាក់',
-        sync: 'ធ្វើសមកាលកម្ម', autoFolder: 'រក្សាទុកស្វ័យប្រវត្តិ', snapshots: 'ប្រវត្តិរក្សាទុក', backup: 'បម្រុងទុក JSON', restore: 'ស្តារឡើងវិញ',
+        createClass: 'បង្កើតថ្នាក់',
+        backupMenu: 'បម្រុងទុក & ធ្វើសមកាលកម្ម',
+        menuFolderTitle: 'ថតរក្សាទុកស្វ័យប្រវត្តិ៖',
+        noFolderSelected: 'មិនទាន់ជ្រើសថត',
+        sync: 'ធ្វើសមកាលកម្មពពក',
+        changeFolder: 'ប្តូរថតរក្សាទុក',
+        snapshots: 'ប្រវត្តិរក្សាទុក (IndexedDB)',
+        backup: 'ទាញយក JSON បម្រុងទុក',
+        restore: 'ស្តារពីឯកសារ JSON',
         tabOverview: 'ស្ថិតិរួម', tabAttendance: 'វត្តមាន', tabStudents: 'បញ្ជីសិស្ស/កុមារ',
         optCurrentDate: 'តាមថ្ងៃដែលបានជ្រើស', optAllDates: 'គ្រប់ថ្ងៃទាំងអស់',
         exportOverviewCsv: 'នាំចេញ CSV ស្ថិតិ',
@@ -607,10 +702,42 @@
         levelPrimary: 'បឋមសិក្សា', levelKindergarten: 'មត្តេយ្យសិក្សា',
         noPermMsg: 'មានតែគណនីអ្នកគ្រប់គ្រងប៉ុណ្ណោះដែលមានសិទ្ធិធ្វើសកម្មភាពនេះ។',
         lockedMsg: 'ថ្ងៃនេះបានបញ្ចប់ហើយ។ មានតែអ្នកគ្រប់គ្រងទេដែលអាចកែបាន។',
-        autoOff: 'ស្វ័យប្រវត្តិ៖ បិទ', autoReady: 'ស្វ័យប្រវត្តិ៖ បើក', autoNeedPerm: 'ស្វ័យប្រវត្តិ៖ ត្រូវការសិទ្ធិថត',
+        autoOff: 'ស្វ័យប្រវត្តិ៖ បិទ', autoReady: 'ស្វ័យប្រវត្តិ៖ បើក', autoNeedPerm: 'ស្វ័យប្រវត្តិ៖ ត្រូវការសិទ្ធិ',
         autoUnsupported: 'កម្មវិធីរុករកមិនគាំទ្រថតផ្ទាល់ (ប្រើ Chrome/Edge កុំព្យូទ័រ)។'
       }
     };
+
+    // --- CUSTOM NOTICE / CONFIRM MODAL (KHÔNG DÙNG alert/confirm) ---
+    let noticeResolver = null;
+    function showNotice(msg, title = 'Thông báo') {
+      return new Promise(resolve => {
+        noticeResolver = resolve;
+        document.getElementById('noticeTitle').textContent = title;
+        document.getElementById('noticeMessage').textContent = msg;
+        document.getElementById('noticeCancelBtn').classList.add('hidden');
+        document.getElementById('noticeOkBtn').textContent = currentLang === 'km' ? 'បិទ' : 'Đóng';
+        const m = document.getElementById('noticeModal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      });
+    }
+    function showConfirm(msg, title = 'Xác nhận') {
+      return new Promise(resolve => {
+        noticeResolver = resolve;
+        document.getElementById('noticeTitle').textContent = title;
+        document.getElementById('noticeMessage').textContent = msg;
+        document.getElementById('noticeCancelBtn').classList.remove('hidden');
+        document.getElementById('noticeOkBtn').textContent = currentLang === 'km' ? 'យល់ព្រម' : 'Đồng ý';
+        const m = document.getElementById('noticeModal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      });
+    }
+    function closeNoticeModal(result) {
+      const m = document.getElementById('noticeModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      if (noticeResolver) { const r = noticeResolver; noticeResolver = null; r(result); }
+    }
 
     function todayISO() { return new Date().toISOString().slice(0, 10); }
     function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.vi[key] || key; }
@@ -638,21 +765,37 @@
           { id: 'admin', password: 'admin123', role: 'admin', assignedClassId: '' },
           { id: 'gv_snuol', password: '123456', role: 'user', assignedClassId: 'cls_sample_1' }
         ],
-        classes: [{
-          id: 'cls_sample_1',
-          level: 'primary',
-          name: 'Lớp 12A1 (Mẫu)',
-          venue: 'Khu nhà trẻ số 1',
-          teacherName: 'Nguyễn Thị Hương',
-          teacherName2: '',
-          teacherPhone: '0912345678',
-          students: [
-            { id: 'st_1', code: 'HS001', name: 'Nguyễn Minh Anh', dob: '2008-05-12', gender: 'ស Nữ', fatherName: 'Nguyễn Văn Hùng', fatherWork: 'Kỹ sư', motherName: 'Trần Thị Lan', motherWork: 'Giáo viên', phone: '0912000101' },
-            { id: 'st_2', code: 'HS002', name: 'Trần Gia Bảo', dob: '2008-08-21', gender: 'ប Nam', fatherName: 'Trần Minh Tuấn', fatherWork: 'Kinh doanh', motherName: 'Lê Thị Hoa', motherWork: 'Văn phòng', phone: '0912000102' }
-          ],
-          attendance: { [d]: { st_1: { status: 'present', note: '' }, st_2: { status: 'late', note: '' } } },
-          completedDates: {}
-        }]
+        classes: [
+          {
+            id: 'cls_sample_1',
+            level: 'primary',
+            name: 'BP1-P1A',
+            venue: 'NĐN BP1',
+            teacherName: 'Kon Sivorn',
+            teacherName2: '',
+            teacherPhone: '0775044415',
+            students: [
+              { id: 'st_1', code: 'HS001', name: 'Nguyễn Minh Anh', dob: '2017-05-12', gender: 'ស Nữ', fatherName: 'Nguyễn Văn Hùng', fatherWork: 'Kỹ sư', motherName: 'Trần Thị Lan', motherWork: 'Giáo viên', phone: '0912000101' },
+              { id: 'st_2', code: 'HS002', name: 'Trần Gia Bảo', dob: '2017-08-21', gender: 'ប Nam', fatherName: 'Trần Minh Tuấn', fatherWork: 'Kinh doanh', motherName: 'Lê Thị Hoa', motherWork: 'Văn phòng', phone: '0912000102' }
+            ],
+            attendance: { [d]: { st_1: { status: 'present', note: '' }, st_2: { status: 'late', note: '' } } },
+            completedDates: {}
+          },
+          {
+            id: 'cls_sample_2',
+            level: 'kindergarten',
+            name: 'BP1-K1',
+            venue: 'NT 1.2.2',
+            teacherName: 'Phearak Theara',
+            teacherName2: 'Seng Manavy',
+            teacherPhone: '0775044415',
+            students: [
+              { id: 'st_3', code: 'MG001', name: 'Sok Dara', dob: '2021-03-10', gender: 'ប Nam', fatherName: 'Sok Rith', fatherWork: 'Nông trường BP1', motherName: 'Chhan Navy', motherWork: 'Nông trường BP1', phone: '0881234567' }
+            ],
+            attendance: { [d]: { st_3: { status: 'present', note: '' } } },
+            completedDates: {}
+          }
+        ]
       };
     }
 
@@ -666,6 +809,21 @@
     let backupDirHandle = null;
     let autoBackupEnabled = false;
     let lastSavedHash = '';
+
+    // --- DROPDOWN MENU: SAO LƯU & ĐỒNG BỘ ---
+    function toggleBackupMenu(ev) {
+      ev.stopPropagation();
+      const dd = document.getElementById('backupDropdown');
+      dd.classList.toggle('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeBackupMenu() {
+      document.getElementById('backupDropdown')?.classList.add('hidden');
+    }
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('backupMenuWrap');
+      if (wrap && !wrap.contains(e.target)) closeBackupMenu();
+    });
 
     // --- INDEXEDDB (SNAPSHOTS + DIR HANDLE) ---
     function openIDB() {
@@ -749,10 +907,7 @@
       if (!force && hash === lastSavedHash) return;
       try {
         const perm = await backupDirHandle.queryPermission({ mode: 'readwrite' });
-        if (perm !== 'granted') {
-          updateAutoBackupBadge('needPerm');
-          return;
-        }
+        if (perm !== 'granted') { updateAutoBackupBadge('needPerm'); return; }
         await writeJsonToDir(backupDirHandle, 'Sao_Luu_Snuol_latest.json', payload);
         if (reason === 'complete' || reason === 'import' || reason === 'manual') {
           await writeJsonToDir(backupDirHandle, `Sao_Luu_Snuol_${todayISO()}.json`, payload);
@@ -765,8 +920,8 @@
     }
 
     async function toggleFolderAutoBackup() {
-      if (!isAdmin()) return alert(t('noPermMsg'));
-      if (!('showDirectoryPicker' in window)) return alert(t('autoUnsupported'));
+      if (!isAdmin()) return showNotice(t('noPermMsg'));
+      if (!('showDirectoryPicker' in window)) return showNotice(t('autoUnsupported'));
       if (autoBackupEnabled && backupDirHandle) {
         autoBackupEnabled = false;
         updateAutoBackupBadge('off');
@@ -785,36 +940,52 @@
         backupDirHandle = handle;
         await saveDirHandleIDB(handle);
         autoBackupEnabled = true;
+        lastSavedHash = '';
         await runFolderBackup('manual', true);
       } catch (e) {
         if (e?.name !== 'AbortError') console.error(e);
       }
     }
 
-    function updateAutoBackupBadge(mode = null) {
-      const el = document.getElementById('autoBackupStatus');
-      const btn = document.getElementById('btnAutoFolder');
-      if (!el || !btn) return;
-      let state = mode;
-      if (!state) {
-        if (!autoBackupEnabled || !backupDirHandle) state = 'off';
-        else state = 'ready';
+    async function changeBackupFolder() {
+      if (!isAdmin()) return showNotice(t('noPermMsg'));
+      if (!('showDirectoryPicker' in window)) return showNotice(t('autoUnsupported'));
+      try {
+        const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        backupDirHandle = handle;
+        await saveDirHandleIDB(handle);
+        autoBackupEnabled = true;
+        lastSavedHash = '';
+        await runFolderBackup('manual', true);
+        showNotice(`Đã chuyển nơi tự động lưu sang thư mục: ${handle.name}`);
+      } catch (e) {
+        if (e?.name !== 'AbortError') console.error(e);
       }
-      btn.classList.toggle('active-auto', state === 'ready');
-      if (state === 'ready') {
-        el.textContent = `${t('autoReady')}${backupDirHandle?.name ? `: ${backupDirHandle.name}` : ''}`;
-      } else if (state === 'needPerm') {
-        el.textContent = t('autoNeedPerm');
-      } else {
-        el.textContent = t('autoOff');
+    }
+
+    function updateAutoBackupBadge(mode = null) {
+      const badge = document.getElementById('autoBackupStatus');
+      const txtAuto = document.getElementById('txtAutoFolder');
+      const folderNameEl = document.getElementById('menuFolderName');
+      let state = mode;
+      if (!state) state = (!autoBackupEnabled || !backupDirHandle) ? 'off' : 'ready';
+
+      const name = backupDirHandle?.name || '';
+      if (folderNameEl) folderNameEl.textContent = name || t('noFolderSelected');
+      if (txtAuto) {
+        txtAuto.textContent = state === 'ready' ? t('autoReady') : (state === 'needPerm' ? t('autoNeedPerm') : t('autoOff'));
+      }
+      if (badge) {
+        if (state === 'ready') badge.textContent = `${t('autoReady')}${name ? `: ${name}` : ''}`;
+        else if (state === 'needPerm') badge.textContent = t('autoNeedPerm');
+        else badge.textContent = t('autoOff');
       }
     }
 
     async function openSnapshotModal() {
-      if (!isAdmin()) return alert(t('noPermMsg'));
+      if (!isAdmin()) return showNotice(t('noPermMsg'));
       const list = await listSnapshotsIDB();
-      const wrap = document.getElementById('snapshotList');
-      wrap.innerHTML = list.length
+      document.getElementById('snapshotList').innerHTML = list.length
         ? list.map(item => `
           <div class="py-2.5 flex items-center justify-between gap-2">
             <div>
@@ -822,17 +993,18 @@
               <div class="text-xs text-slate-500">${escapeHtml(item.reason)} • ${item.classesCount} lớp</div>
             </div>
             <button onclick="restoreSnapshotIDB('${item.id}')" class="px-3 py-1.5 rounded-lg bg-[#0f5132] text-white text-xs font-semibold">Khôi phục</button>
-          </div>
-        `).join('')
+          </div>`).join('')
         : '<div class="py-6 text-center text-slate-500 text-xs">Chưa có bản snapshot nào.</div>';
       const m = document.getElementById('snapshotModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
     function closeSnapshotModal() { const m = document.getElementById('snapshotModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     async function restoreSnapshotIDB(snapId) {
-      if (!isAdmin()) return alert(t('noPermMsg'));
+      if (!isAdmin()) return showNotice(t('noPermMsg'));
       const list = await listSnapshotsIDB();
       const target = list.find(x => x.id === snapId);
-      if (!target || !confirm('Tạo bản dự phòng hiện tại và khôi phục bản này?')) return;
+      if (!target) return;
+      const ok = await showConfirm('Hệ thống sẽ tạo 1 bản dự phòng hiện tại trước khi khôi phục bản này. Tiếp tục?');
+      if (!ok) return;
       await saveSnapshotIDB('before_restore', appState);
       appState = { ...createDefaultState(), ...target.data };
       sortClassesABC(appState.classes);
@@ -841,7 +1013,7 @@
       await saveToSupabase('restore_snapshot');
     }
 
-    // --- UI & CORE ---
+    // --- NGÔN NGỮ & PHÂN QUYỀN ---
     function setLang(lang) {
       currentLang = lang;
       document.documentElement.lang = lang;
@@ -856,8 +1028,8 @@
       const map = {
         loginTitle: 'title', lblLoginId: 'loginId', lblLoginPass: 'loginPass', btnLoginSubmit: 'loginBtn', loginHintTitle: 'loginHint',
         appTitle: 'title', appSubtitle: 'subtitle', txtAccounts: 'accounts', txtLogout: 'logout',
-        txtCreateClass: 'createClass', txtEditClass: 'editClass', txtDeleteClass: 'deleteClass',
-        txtSync: 'sync', txtAutoFolder: 'autoFolder', txtSnapshots: 'snapshots', txtBackup: 'backup', txtRestore: 'restore',
+        txtCreateClass: 'createClass', txtBackupMenu: 'backupMenu', lblMenuFolderTitle: 'menuFolderTitle',
+        txtSync: 'sync', txtChangeFolder: 'changeFolder', txtSnapshots: 'snapshots', txtBackup: 'backup', txtRestore: 'restore',
         txtTabOverview: 'tabOverview', txtTabAttendance: 'tabAttendance', txtTabStudents: 'tabStudents',
         optCurrentDate: 'optCurrentDate', optAllDates: 'optAllDates', txtExportOverviewCsv: 'exportOverviewCsv',
         lblAttDate: 'lblAttDate', txtMarkAll: 'markAll', txtExportExcel: 'exportExcel', txtExportPdf: 'exportPdf',
@@ -923,12 +1095,22 @@
 
     function logout() {
       currentUser = null;
+      closeBackupMenu();
       document.getElementById('loginPassInput').value = '';
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
     }
 
-    function setSyncText(key) { const el = document.getElementById('syncText'); if (el) el.textContent = t(key); }
+    function setSyncText(key) {
+      const el = document.getElementById('syncText');
+      const dot = document.getElementById('syncDot');
+      if (el) el.textContent = t(key);
+      if (dot) {
+        dot.className = key === 'syncCloud'
+          ? 'w-2 h-2 rounded-full bg-emerald-300'
+          : (key === 'syncing' ? 'w-2 h-2 rounded-full bg-sky-300 animate-pulse' : 'w-2 h-2 rounded-full bg-amber-300');
+      }
+    }
 
     async function loadFromSupabase() {
       if (!supabaseClient) return null;
@@ -959,6 +1141,16 @@
     }
 
     async function syncFromCloud(showAlert = false) {
+      if (!supabaseClient) {
+        try {
+          const bk = JSON.parse(localStorage.getItem(LOCAL_BACKUP_KEY) || 'null');
+          if (bk && Array.isArray(bk.classes) && bk.classes.length) { appState = { ...createDefaultState(), ...bk }; sortClassesABC(appState.classes); }
+        } catch (e) {}
+        setSyncText('syncOffline');
+        if (currentUser) renderAll();
+        if (showAlert) showNotice('Chưa cấu hình SUPABASE_URL / SUPABASE_KEY. Ứng dụng đang chạy mượt ở chế độ cục bộ (localStorage + IndexedDB).');
+        return;
+      }
       setSyncText('syncing');
       try {
         const cloud = await loadFromSupabase();
@@ -976,7 +1168,7 @@
           await saveSnapshotIDB('cloud_sync', appState);
           setSyncText('syncCloud');
           if (currentUser) renderAll();
-          if (showAlert) alert(t('syncCloud'));
+          if (showAlert) showNotice(t('syncCloud'));
         } else {
           sortClassesABC(appState.classes);
           await saveToSupabase('init');
@@ -1019,7 +1211,7 @@
 
     function renderHeader() {
       const admin = isAdmin();
-      ['btnAccountsModal', 'btnCreateClass', 'btnEditClass', 'btnDeleteClass', 'btnAutoFolder', 'btnSnapshotHistory', 'lblRestoreJson'].forEach(id => {
+      ['btnAccountsModal', 'btnCreateClass', 'btnEditClass', 'btnDeleteClass', 'btnAutoFolder', 'btnChangeFolder', 'btnSnapshotHistory', 'lblRestoreJson'].forEach(id => {
         document.getElementById(id)?.classList.toggle('hidden', !admin);
       });
       document.getElementById('currentUserPill').textContent = `${currentUser.id} (${admin ? t('roleAdmin') : t('roleUser')})`;
@@ -1098,7 +1290,7 @@
 
     async function setAttendance(stId, status) {
       const cls = getCurrentClass(), d = appState.currentDate || todayISO();
-      if (!canEditAttendance(cls, d)) return alert(isDateCompleted(cls, d) ? t('lockedMsg') : t('noPermMsg'));
+      if (!canEditAttendance(cls, d)) return showNotice(isDateCompleted(cls, d) ? t('lockedMsg') : t('noPermMsg'));
       if (!cls.attendance) cls.attendance = {}; if (!cls.attendance[d]) cls.attendance[d] = {};
       cls.attendance[d][stId] = { status, note: cls.attendance[d][stId]?.note || '' };
       renderAll(); await saveToSupabase('attendance');
@@ -1112,16 +1304,16 @@
     }
     async function markAllPresent() {
       const cls = getCurrentClass(), d = appState.currentDate || todayISO();
-      if (!canEditAttendance(cls, d)) return alert(t('lockedMsg'));
+      if (!canEditAttendance(cls, d)) return showNotice(t('lockedMsg'));
       if (!cls.attendance[d]) cls.attendance[d] = {};
       cls.students.forEach(s => { cls.attendance[d][s.id] = { status: 'present', note: cls.attendance[d][s.id]?.note || '' }; });
       renderAll(); await saveToSupabase('mark_all');
     }
     async function toggleCompleteAttendance() {
       const cls = getCurrentClass(), d = appState.currentDate || todayISO();
-      if (!currentUser || !cls || (!isAdmin() && currentUser.assignedClassId !== cls.id)) return alert(t('noPermMsg'));
+      if (!currentUser || !cls || (!isAdmin() && currentUser.assignedClassId !== cls.id)) return showNotice(t('noPermMsg'));
       if (!cls.completedDates) cls.completedDates = {};
-      if (cls.completedDates[d]) { if (!isAdmin()) return alert(t('lockedMsg')); delete cls.completedDates[d]; }
+      if (cls.completedDates[d]) { if (!isAdmin()) return showNotice(t('lockedMsg')); delete cls.completedDates[d]; }
       else cls.completedDates[d] = { by: currentUser.id, at: new Date().toISOString() };
       renderAll(); await saveToSupabase('complete');
     }
@@ -1146,7 +1338,7 @@
       if (!isKg) document.getElementById('teacherName2Input').value = '';
     }
     function openClassModal(mode) {
-      if (!canManageClassStructure()) return alert(t('noPermMsg'));
+      if (!canManageClassStructure()) return showNotice(t('noPermMsg'));
       const cls = getCurrentClass(); classModalMode = mode;
       const level = mode === 'edit' ? (cls?.level || 'primary') : 'primary';
       document.getElementById('chkLevelPrimary').checked = level !== 'kindergarten';
@@ -1161,7 +1353,7 @@
     }
     function closeClassModal() { const m = document.getElementById('classModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     async function saveClass(e) {
-      e.preventDefault(); if (!canManageClassStructure()) return alert(t('noPermMsg'));
+      e.preventDefault(); if (!canManageClassStructure()) return showNotice(t('noPermMsg'));
       const level = document.getElementById('chkLevelKindergarten').checked ? 'kindergarten' : 'primary';
       const name = document.getElementById('classNameInput').value.trim(), venue = document.getElementById('classVenueInput').value.trim();
       const teacherName = document.getElementById('teacherNameInput').value.trim();
@@ -1172,14 +1364,17 @@
       sortClassesABC(appState.classes); closeClassModal(); renderAll(); await saveToSupabase('class');
     }
     async function deleteCurrentClass() {
-      if (!canManageClassStructure()) return alert(t('noPermMsg'));
-      const cls = getCurrentClass(); if (!cls || appState.classes.length <= 1 || !confirm(`Xóa lớp "${cls.name}"?`)) return;
+      if (!canManageClassStructure()) return showNotice(t('noPermMsg'));
+      const cls = getCurrentClass();
+      if (!cls || appState.classes.length <= 1) return showNotice('Cần giữ lại ít nhất 1 lớp học trong hệ thống.');
+      const ok = await showConfirm(`Bạn có chắc chắn muốn xóa lớp "${cls.name}"?`);
+      if (!ok) return;
       appState.classes = appState.classes.filter(c => c.id !== cls.id); sortClassesABC(appState.classes); appState.currentClassId = appState.classes[0].id;
       renderAll(); await saveToSupabase('delete_class');
     }
 
     function openStudentModal(mode, stId = null) {
-      if (!canManageStudents()) return alert(t('noPermMsg'));
+      if (!canManageStudents()) return showNotice(t('noPermMsg'));
       const cls = getCurrentClass(); studentModalMode = mode; editingStudentId = stId;
       const s = mode === 'edit' ? cls.students.find(x => x.id === stId) : null;
       stName.value = s?.name || ''; stDob.value = s?.dob || ''; stGender.value = s?.gender || 'ប Nam'; stCode.value = s?.code || '';
@@ -1188,7 +1383,7 @@
     }
     function closeStudentModal() { const m = document.getElementById('studentModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     async function saveStudent(e) {
-      e.preventDefault(); if (!canManageStudents()) return alert(t('noPermMsg'));
+      e.preventDefault(); if (!canManageStudents()) return showNotice(t('noPermMsg'));
       const cls = getCurrentClass();
       const payload = { name: stName.value.trim(), dob: stDob.value, gender: stGender.value, code: stCode.value.trim(), fatherName: stFatherName.value.trim(), fatherWork: stFatherWork.value.trim(), motherName: stMotherName.value.trim(), motherWork: stMotherWork.value.trim(), phone: stPhone.value.trim() };
       if (studentModalMode === 'edit') { const i = cls.students.findIndex(x => x.id === editingStudentId); if (i !== -1) cls.students[i] = { ...cls.students[i], ...payload }; }
@@ -1196,13 +1391,16 @@
       closeStudentModal(); renderAll(); await saveToSupabase('student');
     }
     async function deleteStudent(stId) {
-      if (!canManageStudents()) return alert(t('noPermMsg'));
-      const cls = getCurrentClass(); cls.students = cls.students.filter(x => x.id !== stId);
+      if (!canManageStudents()) return showNotice(t('noPermMsg'));
+      const cls = getCurrentClass();
+      const ok = await showConfirm('Xóa hồ sơ học sinh/ trẻ này?');
+      if (!ok) return;
+      cls.students = cls.students.filter(x => x.id !== stId);
       renderAll(); await saveToSupabase('delete_student');
     }
     function openDetailModal(stId) {
       const s = getCurrentClass()?.students.find(x => x.id === stId); if (!s) return;
-      document.getElementById('detailModalBody').innerHTML = `<div><b>${escapeHtml(s.name)}</b> (${escapeHtml(s.code)})</div><div>DOB: ${escapeHtml(s.dob)} • ${escapeHtml(s.gender)}</div><div>Cha: ${escapeHtml(s.fatherName)} (${escapeHtml(s.fatherWork)})</div><div>Mẹ: ${escapeHtml(s.motherName)} (${escapeHtml(s.motherWork)})</div><div>${escapeHtml(t('phoneLabel'))}: <b>${escapeHtml(s.phone)}</b></div>`;
+      document.getElementById('detailModalBody').innerHTML = `<div><b>${escapeHtml(s.name)}</b> (${escapeHtml(s.code)})</div><div>Ngày sinh: ${escapeHtml(s.dob)} • ${escapeHtml(s.gender)}</div><div>Cha: ${escapeHtml(s.fatherName)} (${escapeHtml(s.fatherWork)})</div><div>Mẹ: ${escapeHtml(s.motherName)} (${escapeHtml(s.motherWork)})</div><div>${escapeHtml(t('phoneLabel'))}: <b>${escapeHtml(s.phone)}</b></div>`;
       const m = document.getElementById('detailModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
 
@@ -1263,11 +1461,11 @@
     }
     function downloadExcelTemplate() {
       if (typeof XLSX === 'undefined') return;
-      const ws = XLSX.utils.aoa_to_sheet([['Họ và tên', 'Ngày sinh', 'Giới tính', 'Mã học sinh/ trẻ', 'Họ tên cha', 'Đơn vị cha', 'Họ tên mẹ', 'Đơn vị mẹ', 'Số điện thoại khẩn cấp'], ['Nguyễn Văn A', '2008-05-15', 'ប Nam', 'HS101', 'Nguyễn Văn B', 'Khu liên hợp nông nghiệp Snuol', 'Trần Thị C', 'Khu liên hợp nông nghiệp Snuol', '0912345678']]);
+      const ws = XLSX.utils.aoa_to_sheet([['Họ và tên', 'Ngày sinh', 'Giới tính', 'Mã học sinh/ trẻ', 'Họ tên cha', 'Đơn vị cha', 'Họ tên mẹ', 'Đơn vị mẹ', 'Số điện thoại khẩn cấp'], ['Nguyễn Văn A', '2018-05-15', 'ប Nam', 'HS101', 'Nguyễn Văn B', 'Khu liên hợp nông nghiệp Snuol', 'Trần Thị C', 'Khu liên hợp nông nghiệp Snuol', '0912345678']]);
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'HS'); XLSX.writeFile(wb, 'Mau_Nhap_Hoc_Sinh.xlsx');
     }
     function handleExcelImport(ev) {
-      if (!canManageStudents()) { ev.target.value = ''; return alert(t('noPermMsg')); }
+      if (!canManageStudents()) { ev.target.value = ''; return showNotice(t('noPermMsg')); }
       const f = ev.target.files[0]; ev.target.value = ''; if (!f || typeof XLSX === 'undefined') return;
       const r = new FileReader();
       r.onload = e => {
@@ -1285,7 +1483,7 @@
     }
     function closeImportPreview() { const m = document.getElementById('importPreviewModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     async function confirmExcelImport() {
-      if (!canManageStudents()) return alert(t('noPermMsg'));
+      if (!canManageStudents()) return showNotice(t('noPermMsg'));
       const cls = getCurrentClass();
       pendingImportRows.filter(x => x.isValid).forEach((v, i) => cls.students.push({ id: 'st_' + Date.now() + '_' + i, ...v.data }));
       closeImportPreview(); renderAll(); await saveToSupabase('import');
@@ -1296,15 +1494,20 @@
       a.download = `Sao_Luu_Snuol_${todayISO()}.json`; a.click();
     }
     function importBackupJSON(ev) {
-      if (!isAdmin()) return alert(t('noPermMsg'));
+      if (!isAdmin()) return showNotice(t('noPermMsg'));
       const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
       const r = new FileReader();
       r.onload = async e => {
-        const parsed = JSON.parse(e.target.result);
-        if (!Array.isArray(parsed.classes)) return;
-        await saveSnapshotIDB('before_json_restore', appState);
-        appState = { ...createDefaultState(), ...parsed };
-        sortClassesABC(appState.classes); renderAll(); await saveToSupabase('restore_json');
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.classes)) return showNotice('File JSON không đúng định dạng.');
+          await saveSnapshotIDB('before_json_restore', appState);
+          appState = { ...createDefaultState(), ...parsed };
+          sortClassesABC(appState.classes); renderAll(); await saveToSupabase('restore_json');
+          showNotice('Đã khôi phục dữ liệu từ file JSON.');
+        } catch (err) {
+          showNotice('Không thể đọc file JSON này.');
+        }
       };
       r.readAsText(f);
     }
