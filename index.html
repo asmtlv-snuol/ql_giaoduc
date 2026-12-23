@@ -62,6 +62,11 @@
       touch-action: manipulation;
     }
     .mint-btn:hover { background: #b7e4c7; }
+    .mint-btn.active-auto {
+      background: #0f5132;
+      color: #ffffff;
+      border-color: #0f5132;
+    }
     .mint-btn-danger:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
     .tab-btn {
       display: inline-flex;
@@ -210,6 +215,7 @@
                 <span class="w-2 h-2 rounded-full bg-amber-300"></span>
                 <span id="syncText">Đang khởi tạo...</span>
               </span>
+              <span id="autoBackupStatus" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-black/25 text-emerald-100"></span>
             </div>
             <p id="appSubtitle" class="hidden sm:block text-xs text-emerald-100/90 mt-1">Theo dõi chuyên cần, hồ sơ học sinh/ trẻ &amp; thống kê toàn Khu liên hợp nông nghiệp Snuol</p>
           </div>
@@ -261,9 +267,15 @@
               </button>
             </div>
 
-            <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
               <button onclick="syncFromCloud(true)" class="mint-btn">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> <span id="txtSync">Đồng bộ</span>
+              </button>
+              <button id="btnAutoFolder" onclick="toggleFolderAutoBackup()" class="mint-btn">
+                <i data-lucide="folder-sync" class="w-3.5 h-3.5"></i> <span id="txtAutoFolder">Tự động lưu</span>
+              </button>
+              <button id="btnSnapshotHistory" onclick="openSnapshotModal()" class="mint-btn">
+                <i data-lucide="history" class="w-3.5 h-3.5"></i> <span id="txtSnapshots">Lịch sử lưu</span>
               </button>
               <button onclick="exportBackupJSON()" class="min-h-[2.5rem] sm:min-h-[2.25rem] px-2.5 sm:px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i> <span id="txtBackup">Sao lưu JSON</span>
@@ -383,6 +395,20 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- MODAL: LỊCH SỬ SNAPSHOT INDEXEDDB -->
+  <div id="snapshotModal" class="fixed inset-0 bg-slate-900/50 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full shadow-xl overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="px-5 py-4 bg-[#0f5132] text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold">Lịch sử sao lưu cục bộ (IndexedDB)</h3>
+          <p class="text-xs text-emerald-100">Giữ 14 bản gần nhất • Tự động tạo 1 bản dự phòng trước khi khôi phục</p>
+        </div>
+        <button onclick="closeSnapshotModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="snapshotList" class="p-4 overflow-y-auto divide-y divide-slate-200 text-sm"></div>
+    </div>
   </div>
 
   <!-- MODAL: TẠO / SỬA LỚP -->
@@ -522,6 +548,9 @@
     const SUPABASE_URL = 'https://lndlatdyviilnsnypifn.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_1zG_roLCDWE55HDbCpxP7g_dSb6v3QG';
     const LOCAL_BACKUP_KEY = 'attendance_app_snuol_v2_backup';
+    const IDB_NAME = 'attendance_snuol_backup_db';
+    const IDB_STORE = 'snapshots';
+    const MAX_SNAPSHOTS = 14;
     const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
     const I18N = {
@@ -534,7 +563,7 @@
         roleAdmin: 'Quản lý', roleUser: 'Người dùng',
         accounts: 'Tài khoản', logout: 'Đăng xuất',
         createClass: 'Tạo lớp', editClass: 'Sửa lớp', deleteClass: 'Xóa lớp',
-        sync: 'Đồng bộ', backup: 'Sao lưu JSON', restore: 'Khôi phục',
+        sync: 'Đồng bộ', autoFolder: 'Tự động lưu', snapshots: 'Lịch sử lưu', backup: 'Sao lưu JSON', restore: 'Khôi phục',
         tabOverview: 'Thống kê chung', tabAttendance: 'Điểm danh', tabStudents: 'Danh sách học sinh/ trẻ',
         optCurrentDate: 'Theo ngày đang chọn', optAllDates: 'Tất cả các ngày đã điểm danh',
         exportOverviewCsv: 'Xuất CSV thống kê',
@@ -549,7 +578,9 @@
         teacherLabel: 'Giáo viên', venueLabel: 'Địa điểm', phoneLabel: 'Số điện thoại', studentUnit: 'học sinh/ trẻ',
         levelPrimary: 'Tiểu học', levelKindergarten: 'Mẫu giáo',
         noPermMsg: 'Chỉ tài khoản Quản lý mới có quyền thực hiện thao tác này.',
-        lockedMsg: 'Ngày này đã bấm Hoàn thành. Chỉ Quản lý mới có quyền sửa.'
+        lockedMsg: 'Ngày này đã bấm Hoàn thành. Chỉ Quản lý mới có quyền sửa.',
+        autoOff: 'Tự động lưu: Tắt', autoReady: 'Tự động lưu: Bật', autoNeedPerm: 'Tự động lưu: Cần cấp quyền thư mục',
+        autoUnsupported: 'Trình duyệt không hỗ trợ ghi thư mục trực tiếp (dùng Chrome/Edge máy tính).'
       },
       km: {
         title: 'គ្រប់គ្រងមត្តេយ្យសិក្សា និងថ្នាក់រៀន តំបន់កសិកម្មរួម ស្នួល',
@@ -560,7 +591,7 @@
         roleAdmin: 'អ្នកគ្រប់គ្រង', roleUser: 'អ្នកប្រើប្រាស់',
         accounts: 'គណនី', logout: 'ចាកចេញ',
         createClass: 'បង្កើតថ្នាក់', editClass: 'កែថ្នាក់', deleteClass: 'លុបថ្នាក់',
-        sync: 'ធ្វើសមកាលកម្ម', backup: 'បម្រុងទុក JSON', restore: 'ស្តារឡើងវិញ',
+        sync: 'ធ្វើសមកាលកម្ម', autoFolder: 'រក្សាទុកស្វ័យប្រវត្តិ', snapshots: 'ប្រវត្តិរក្សាទុក', backup: 'បម្រុងទុក JSON', restore: 'ស្តារឡើងវិញ',
         tabOverview: 'ស្ថិតិរួម', tabAttendance: 'វត្តមាន', tabStudents: 'បញ្ជីសិស្ស/កុមារ',
         optCurrentDate: 'តាមថ្ងៃដែលបានជ្រើស', optAllDates: 'គ្រប់ថ្ងៃទាំងអស់',
         exportOverviewCsv: 'នាំចេញ CSV ស្ថិតិ',
@@ -575,16 +606,15 @@
         teacherLabel: 'គ្រូបង្រៀន', venueLabel: 'ទីតាំង', phoneLabel: 'លេខទូរស័ព្ទ', studentUnit: 'សិស្ស/កុមារ',
         levelPrimary: 'បឋមសិក្សា', levelKindergarten: 'មត្តេយ្យសិក្សា',
         noPermMsg: 'មានតែគណនីអ្នកគ្រប់គ្រងប៉ុណ្ណោះដែលមានសិទ្ធិធ្វើសកម្មភាពនេះ។',
-        lockedMsg: 'ថ្ងៃនេះបានបញ្ចប់ហើយ។ មានតែអ្នកគ្រប់គ្រងទេដែលអាចកែបាន។'
+        lockedMsg: 'ថ្ងៃនេះបានបញ្ចប់ហើយ។ មានតែអ្នកគ្រប់គ្រងទេដែលអាចកែបាន។',
+        autoOff: 'ស្វ័យប្រវត្តិ៖ បិទ', autoReady: 'ស្វ័យប្រវត្តិ៖ បើក', autoNeedPerm: 'ស្វ័យប្រវត្តិ៖ ត្រូវការសិទ្ធិថត',
+        autoUnsupported: 'កម្មវិធីរុករកមិនគាំទ្រថតផ្ទាល់ (ប្រើ Chrome/Edge កុំព្យូទ័រ)។'
       }
     };
 
     function todayISO() { return new Date().toISOString().slice(0, 10); }
     function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.vi[key] || key; }
-
-    function normalizeTeacherKey(name) {
-      return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
-    }
+    function normalizeTeacherKey(name) { return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
 
     function sortClassesABC(classes) {
       if (!Array.isArray(classes)) return [];
@@ -633,19 +663,191 @@
     let studentModalMode = 'create';
     let editingStudentId = null;
     let pendingImportRows = [];
+    let backupDirHandle = null;
+    let autoBackupEnabled = false;
+    let lastSavedHash = '';
 
+    // --- INDEXEDDB (SNAPSHOTS + DIR HANDLE) ---
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveSnapshotIDB(reason = 'auto', stateObj = appState) {
+      try {
+        const db = await openIDB();
+        const tx = db.transaction([IDB_STORE], 'readwrite');
+        const store = tx.objectStore(IDB_STORE);
+        const snap = {
+          id: 'snap_' + Date.now(),
+          reason,
+          at: new Date().toISOString(),
+          classesCount: (stateObj.classes || []).length,
+          data: JSON.parse(JSON.stringify(stateObj))
+        };
+        store.put(snap);
+        const allReq = store.getAll();
+        allReq.onsuccess = () => {
+          const list = (allReq.result || []).sort((a, b) => b.at.localeCompare(a.at));
+          list.slice(MAX_SNAPSHOTS).forEach(item => store.delete(item.id));
+        };
+      } catch (e) {}
+    }
+
+    async function listSnapshotsIDB() {
+      try {
+        const db = await openIDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction([IDB_STORE], 'readonly');
+          const req = tx.objectStore(IDB_STORE).getAll();
+          req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.at.localeCompare(a.at)));
+          req.onerror = () => resolve([]);
+        });
+      } catch (e) { return []; }
+    }
+
+    async function saveDirHandleIDB(handle) {
+      try {
+        const db = await openIDB();
+        const tx = db.transaction(['meta'], 'readwrite');
+        tx.objectStore('meta').put({ key: 'backupDir', handle });
+      } catch (e) {}
+    }
+
+    async function loadDirHandleIDB() {
+      try {
+        const db = await openIDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(['meta'], 'readonly');
+          const req = tx.objectStore('meta').get('backupDir');
+          req.onsuccess = () => resolve(req.result?.handle || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) { return null; }
+    }
+
+    async function writeJsonToDir(dirHandle, filename, content) {
+      const fh = await dirHandle.getFileHandle(filename, { create: true });
+      const w = await fh.createWritable();
+      await w.write(content);
+      await w.close();
+    }
+
+    async function runFolderBackup(reason = 'auto', force = false) {
+      if (!autoBackupEnabled || !backupDirHandle) return updateAutoBackupBadge();
+      const payload = JSON.stringify(appState, null, 2);
+      const hash = `${payload.length}_${appState.classes.map(c => `${c.id}:${c.students.length}:${Object.keys(c.attendance || {}).length}`).join('|')}`;
+      if (!force && hash === lastSavedHash) return;
+      try {
+        const perm = await backupDirHandle.queryPermission({ mode: 'readwrite' });
+        if (perm !== 'granted') {
+          updateAutoBackupBadge('needPerm');
+          return;
+        }
+        await writeJsonToDir(backupDirHandle, 'Sao_Luu_Snuol_latest.json', payload);
+        if (reason === 'complete' || reason === 'import' || reason === 'manual') {
+          await writeJsonToDir(backupDirHandle, `Sao_Luu_Snuol_${todayISO()}.json`, payload);
+        }
+        lastSavedHash = hash;
+        updateAutoBackupBadge('ready');
+      } catch (e) {
+        updateAutoBackupBadge('needPerm');
+      }
+    }
+
+    async function toggleFolderAutoBackup() {
+      if (!isAdmin()) return alert(t('noPermMsg'));
+      if (!('showDirectoryPicker' in window)) return alert(t('autoUnsupported'));
+      if (autoBackupEnabled && backupDirHandle) {
+        autoBackupEnabled = false;
+        updateAutoBackupBadge('off');
+        return;
+      }
+      try {
+        if (backupDirHandle) {
+          const perm = await backupDirHandle.requestPermission({ mode: 'readwrite' });
+          if (perm === 'granted') {
+            autoBackupEnabled = true;
+            await runFolderBackup('manual', true);
+            return;
+          }
+        }
+        const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        backupDirHandle = handle;
+        await saveDirHandleIDB(handle);
+        autoBackupEnabled = true;
+        await runFolderBackup('manual', true);
+      } catch (e) {
+        if (e?.name !== 'AbortError') console.error(e);
+      }
+    }
+
+    function updateAutoBackupBadge(mode = null) {
+      const el = document.getElementById('autoBackupStatus');
+      const btn = document.getElementById('btnAutoFolder');
+      if (!el || !btn) return;
+      let state = mode;
+      if (!state) {
+        if (!autoBackupEnabled || !backupDirHandle) state = 'off';
+        else state = 'ready';
+      }
+      btn.classList.toggle('active-auto', state === 'ready');
+      if (state === 'ready') {
+        el.textContent = `${t('autoReady')}${backupDirHandle?.name ? `: ${backupDirHandle.name}` : ''}`;
+      } else if (state === 'needPerm') {
+        el.textContent = t('autoNeedPerm');
+      } else {
+        el.textContent = t('autoOff');
+      }
+    }
+
+    async function openSnapshotModal() {
+      if (!isAdmin()) return alert(t('noPermMsg'));
+      const list = await listSnapshotsIDB();
+      const wrap = document.getElementById('snapshotList');
+      wrap.innerHTML = list.length
+        ? list.map(item => `
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-semibold text-slate-800">${new Date(item.at).toLocaleString()}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(item.reason)} • ${item.classesCount} lớp</div>
+            </div>
+            <button onclick="restoreSnapshotIDB('${item.id}')" class="px-3 py-1.5 rounded-lg bg-[#0f5132] text-white text-xs font-semibold">Khôi phục</button>
+          </div>
+        `).join('')
+        : '<div class="py-6 text-center text-slate-500 text-xs">Chưa có bản snapshot nào.</div>';
+      const m = document.getElementById('snapshotModal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeSnapshotModal() { const m = document.getElementById('snapshotModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    async function restoreSnapshotIDB(snapId) {
+      if (!isAdmin()) return alert(t('noPermMsg'));
+      const list = await listSnapshotsIDB();
+      const target = list.find(x => x.id === snapId);
+      if (!target || !confirm('Tạo bản dự phòng hiện tại và khôi phục bản này?')) return;
+      await saveSnapshotIDB('before_restore', appState);
+      appState = { ...createDefaultState(), ...target.data };
+      sortClassesABC(appState.classes);
+      closeSnapshotModal();
+      renderAll();
+      await saveToSupabase('restore_snapshot');
+    }
+
+    // --- UI & CORE ---
     function setLang(lang) {
       currentLang = lang;
       document.documentElement.lang = lang;
       const isVi = lang === 'vi';
-      ['langBtnVi', 'loginLangVi'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.className = isVi ? 'flag-btn active' : 'flag-btn';
-      });
-      ['langBtnKm', 'loginLangKm'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.className = !isVi ? 'flag-btn active' : 'flag-btn';
-      });
+      ['langBtnVi', 'loginLangVi'].forEach(id => { const el = document.getElementById(id); if (el) el.className = isVi ? 'flag-btn active' : 'flag-btn'; });
+      ['langBtnKm', 'loginLangKm'].forEach(id => { const el = document.getElementById(id); if (el) el.className = !isVi ? 'flag-btn active' : 'flag-btn'; });
       applyI18n();
       if (currentUser) renderAll();
     }
@@ -655,7 +857,7 @@
         loginTitle: 'title', lblLoginId: 'loginId', lblLoginPass: 'loginPass', btnLoginSubmit: 'loginBtn', loginHintTitle: 'loginHint',
         appTitle: 'title', appSubtitle: 'subtitle', txtAccounts: 'accounts', txtLogout: 'logout',
         txtCreateClass: 'createClass', txtEditClass: 'editClass', txtDeleteClass: 'deleteClass',
-        txtSync: 'sync', txtBackup: 'backup', txtRestore: 'restore',
+        txtSync: 'sync', txtAutoFolder: 'autoFolder', txtSnapshots: 'snapshots', txtBackup: 'backup', txtRestore: 'restore',
         txtTabOverview: 'tabOverview', txtTabAttendance: 'tabAttendance', txtTabStudents: 'tabStudents',
         optCurrentDate: 'optCurrentDate', optAllDates: 'optAllDates', txtExportOverviewCsv: 'exportOverviewCsv',
         lblAttDate: 'lblAttDate', txtMarkAll: 'markAll', txtExportExcel: 'exportExcel', txtExportPdf: 'exportPdf',
@@ -663,10 +865,8 @@
         txtAddStudent: 'addStudent', txtTemplate: 'template', txtImportExcel: 'importExcel', txtExportStudentsCsv: 'exportStudentsCsv',
         txtLevelPrimary: 'levelPrimary', txtLevelKindergarten: 'levelKindergarten'
       };
-      Object.entries(map).forEach(([id, key]) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = t(key);
-      });
+      Object.entries(map).forEach(([id, key]) => { const el = document.getElementById(id); if (el) el.textContent = t(key); });
+      updateAutoBackupBadge();
     }
 
     function isAdmin() { return currentUser && currentUser.role === 'admin'; }
@@ -678,77 +878,44 @@
       if (currentUser.assignedClassId !== cls.id) return false;
       return !isDateCompleted(cls, dateStr);
     }
-    function isDateCompleted(cls, dateStr) {
-      return Boolean(cls && cls.completedDates && cls.completedDates[dateStr]);
-    }
-    function getLevelLabel(level) {
-      return level === 'kindergarten' ? t('levelKindergarten') : t('levelPrimary');
-    }
+    function isDateCompleted(cls, dateStr) { return Boolean(cls && cls.completedDates && cls.completedDates[dateStr]); }
+    function getLevelLabel(level) { return level === 'kindergarten' ? t('levelKindergarten') : t('levelPrimary'); }
     function countClassTeachers(cls) {
       if (!cls) return 0;
       const names = new Set();
-      const k1 = normalizeTeacherKey(cls.teacherName);
-      if (k1) names.add(k1);
-      if (cls.level === 'kindergarten') {
-        const k2 = normalizeTeacherKey(cls.teacherName2);
-        if (k2) names.add(k2);
-      }
+      const k1 = normalizeTeacherKey(cls.teacherName); if (k1) names.add(k1);
+      if (cls.level === 'kindergarten') { const k2 = normalizeTeacherKey(cls.teacherName2); if (k2) names.add(k2); }
       return names.size;
     }
     function calcSystemStats(classes) {
-      const allTeachers = new Set();
-      const kgTeachers = new Set();
-      const priTeachers = new Set();
+      const allTeachers = new Set(), kgTeachers = new Set(), priTeachers = new Set();
       let totalClasses = 0, kgClasses = 0, priClasses = 0;
-
       (classes || []).forEach(cls => {
         totalClasses++;
         const isKg = cls?.level === 'kindergarten';
         if (isKg) kgClasses++; else priClasses++;
-
-        const names = [normalizeTeacherKey(cls?.teacherName)];
-        if (isKg) names.push(normalizeTeacherKey(cls?.teacherName2));
-
-        names.filter(Boolean).forEach(key => {
-          allTeachers.add(key);
-          if (isKg) kgTeachers.add(key); else priTeachers.add(key);
+        [normalizeTeacherKey(cls?.teacherName), isKg ? normalizeTeacherKey(cls?.teacherName2) : ''].filter(Boolean).forEach(k => {
+          allTeachers.add(k);
+          if (isKg) kgTeachers.add(k); else priTeachers.add(k);
         });
       });
-
-      return {
-        totalClasses,
-        kgClasses,
-        priClasses,
-        totalTeachers: allTeachers.size,
-        kgTeachers: kgTeachers.size,
-        priTeachers: priTeachers.size
-      };
+      return { totalClasses, kgClasses, priClasses, totalTeachers: allTeachers.size, kgTeachers: kgTeachers.size, priTeachers: priTeachers.size };
     }
     function formatTeachers(cls) {
       if (!cls) return '';
-      if (cls.level === 'kindergarten' && cls.teacherName2) {
-        return `${cls.teacherName}, ${cls.teacherName2}`;
-      }
-      return cls.teacherName || '';
+      return (cls.level === 'kindergarten' && cls.teacherName2) ? `${cls.teacherName}, ${cls.teacherName2}` : (cls.teacherName || '');
     }
 
     function handleLogin(e) {
       e.preventDefault();
       const id = document.getElementById('loginIdInput').value.trim();
       const pass = document.getElementById('loginPassInput').value;
-      const accounts = Array.isArray(appState.accounts) ? appState.accounts : [];
-      const found = accounts.find(a => a.id === id && a.password === pass);
+      const found = (appState.accounts || []).find(a => a.id === id && a.password === pass);
       const errEl = document.getElementById('loginError');
-      if (!found) {
-        errEl.textContent = t('loginErr');
-        errEl.classList.remove('hidden');
-        return;
-      }
+      if (!found) { errEl.textContent = t('loginErr'); errEl.classList.remove('hidden'); return; }
       errEl.classList.add('hidden');
       currentUser = found;
-      if (!isAdmin() && found.assignedClassId && appState.classes.some(c => c.id === found.assignedClassId)) {
-        appState.currentClassId = found.assignedClassId;
-      }
+      if (!isAdmin() && found.assignedClassId && appState.classes.some(c => c.id === found.assignedClassId)) appState.currentClassId = found.assignedClassId;
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       renderAll();
@@ -761,10 +928,7 @@
       document.getElementById('loginScreen').classList.remove('hidden');
     }
 
-    function setSyncText(key) {
-      const el = document.getElementById('syncText');
-      if (el) el.textContent = t(key);
-    }
+    function setSyncText(key) { const el = document.getElementById('syncText'); if (el) el.textContent = t(key); }
 
     async function loadFromSupabase() {
       if (!supabaseClient) return null;
@@ -773,9 +937,11 @@
       return data ? data.data : null;
     }
 
-    async function saveToSupabase() {
+    async function saveToSupabase(reason = 'auto') {
       sortClassesABC(appState.classes);
       try { localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState)); } catch (e) {}
+      await saveSnapshotIDB(reason, appState);
+      await runFolderBackup(reason, reason === 'complete' || reason === 'import' || reason === 'manual');
       if (!supabaseClient) { setSyncText('syncOffline'); return false; }
       setSyncText('syncing');
       try {
@@ -798,9 +964,7 @@
         const cloud = await loadFromSupabase();
         if (cloud && Array.isArray(cloud.classes) && cloud.classes.length) {
           appState = { ...createDefaultState(), ...cloud };
-          if (!Array.isArray(appState.accounts) || !appState.accounts.length) {
-            appState.accounts = createDefaultState().accounts;
-          }
+          if (!Array.isArray(appState.accounts) || !appState.accounts.length) appState.accounts = createDefaultState().accounts;
           appState.classes.forEach(c => {
             if (!c.completedDates) c.completedDates = {};
             if (!c.level) c.level = 'primary';
@@ -808,64 +972,40 @@
             if (c.teacherName2 === undefined) c.teacherName2 = '';
           });
           sortClassesABC(appState.classes);
-          if (currentUser) {
-            const refreshed = appState.accounts.find(a => a.id === currentUser.id);
-            if (refreshed) currentUser = refreshed;
-          }
+          if (currentUser) { const refreshed = appState.accounts.find(a => a.id === currentUser.id); if (refreshed) currentUser = refreshed; }
+          await saveSnapshotIDB('cloud_sync', appState);
           setSyncText('syncCloud');
           if (currentUser) renderAll();
           if (showAlert) alert(t('syncCloud'));
         } else {
           sortClassesABC(appState.classes);
-          await saveToSupabase();
+          await saveToSupabase('init');
         }
       } catch (err) {
         try {
           const bk = JSON.parse(localStorage.getItem(LOCAL_BACKUP_KEY) || 'null');
-          if (bk && Array.isArray(bk.classes)) {
-            appState = bk;
-            sortClassesABC(appState.classes);
-          }
+          if (bk && Array.isArray(bk.classes)) { appState = bk; sortClassesABC(appState.classes); }
         } catch (e) {}
         setSyncText('syncOffline');
         if (currentUser) renderAll();
       }
     }
 
-    function getCurrentClass() {
-      return appState.classes.find(c => c.id === appState.currentClassId) || appState.classes[0] || null;
-    }
-    function escapeHtml(s) {
-      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function ensureTeacherInfoBarVisible() {
-      const infoBar = document.getElementById('teacherInfoBar');
-      if (!infoBar) return;
-      infoBar.style.display = 'flex';
-      infoBar.classList.remove('hidden');
-    }
+    function getCurrentClass() { return appState.classes.find(c => c.id === appState.currentClassId) || appState.classes[0] || null; }
+    function escapeHtml(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function ensureTeacherInfoBarVisible() { const infoBar = document.getElementById('teacherInfoBar'); if (infoBar) { infoBar.style.display = 'flex'; infoBar.classList.remove('hidden'); } }
 
     function switchTab(tab) {
       ['overview', 'attendance', 'students'].forEach(k => {
-        const sec = document.getElementById('tab-' + k);
-        const btn = document.getElementById('tabBtn-' + k);
-        if (sec) sec.classList.toggle('hidden', k !== tab);
-        if (btn) btn.classList.toggle('active', k === tab);
+        document.getElementById('tab-' + k)?.classList.toggle('hidden', k !== tab);
+        document.getElementById('tabBtn-' + k)?.classList.toggle('active', k === tab);
       });
       renderAll();
       ensureTeacherInfoBarVisible();
     }
 
-    function onChangeClass() {
-      appState.currentClassId = document.getElementById('classSelect').value;
-      saveToSupabase();
-      renderAll();
-    }
-    function onChangeDate() {
-      appState.currentDate = document.getElementById('attendanceDate').value || todayISO();
-      renderAll();
-    }
+    function onChangeClass() { appState.currentClassId = document.getElementById('classSelect').value; saveToSupabase('switch_class'); renderAll(); }
+    function onChangeDate() { appState.currentDate = document.getElementById('attendanceDate').value || todayISO(); renderAll(); }
 
     function renderAll() {
       sortClassesABC(appState.classes);
@@ -879,30 +1019,20 @@
 
     function renderHeader() {
       const admin = isAdmin();
-      document.getElementById('btnAccountsModal').classList.toggle('hidden', !admin);
-      document.getElementById('btnCreateClass').classList.toggle('hidden', !admin);
-      document.getElementById('btnEditClass').classList.toggle('hidden', !admin);
-      document.getElementById('btnDeleteClass').classList.toggle('hidden', !admin);
-      document.getElementById('lblRestoreJson').classList.toggle('hidden', !admin);
-
-      const roleLabel = admin ? t('roleAdmin') : t('roleUser');
-      document.getElementById('currentUserPill').textContent = `${currentUser.id} (${roleLabel})`;
-
+      ['btnAccountsModal', 'btnCreateClass', 'btnEditClass', 'btnDeleteClass', 'btnAutoFolder', 'btnSnapshotHistory', 'lblRestoreJson'].forEach(id => {
+        document.getElementById(id)?.classList.toggle('hidden', !admin);
+      });
+      document.getElementById('currentUserPill').textContent = `${currentUser.id} (${admin ? t('roleAdmin') : t('roleUser')})`;
       const sel = document.getElementById('classSelect');
-      sel.innerHTML = appState.classes.map(c =>
-        `<option value="${c.id}" ${c.id === appState.currentClassId ? 'selected' : ''}>[${escapeHtml(getLevelLabel(c.level))}] ${escapeHtml(c.name)}</option>`
-      ).join('');
-
+      sel.innerHTML = appState.classes.map(c => `<option value="${c.id}" ${c.id === appState.currentClassId ? 'selected' : ''}>[${escapeHtml(getLevelLabel(c.level))}] ${escapeHtml(c.name)}</option>`).join('');
       const cls = getCurrentClass();
       const infoBar = document.getElementById('teacherInfoBar');
       if (infoBar) {
-        infoBar.style.display = 'flex';
-        infoBar.classList.remove('hidden');
-        infoBar.innerHTML = cls
-          ? `<span><b>${escapeHtml(cls.name)}</b> (${escapeHtml(getLevelLabel(cls.level))})</span>${cls.venue ? `<span>${escapeHtml(t('venueLabel'))}: ${escapeHtml(cls.venue)}</span>` : ''}<span>${escapeHtml(t('teacherLabel'))}: ${escapeHtml(formatTeachers(cls))}</span><span>${escapeHtml(t('phoneLabel'))}: ${escapeHtml(cls.teacherPhone)}</span><span>${cls.students.length} ${escapeHtml(t('studentUnit'))}</span>`
-          : '';
+        infoBar.style.display = 'flex'; infoBar.classList.remove('hidden');
+        infoBar.innerHTML = cls ? `<span><b>${escapeHtml(cls.name)}</b> (${escapeHtml(getLevelLabel(cls.level))})</span>${cls.venue ? `<span>${escapeHtml(t('venueLabel'))}: ${escapeHtml(cls.venue)}</span>` : ''}<span>${escapeHtml(t('teacherLabel'))}: ${escapeHtml(formatTeachers(cls))}</span><span>${escapeHtml(t('phoneLabel'))}: ${escapeHtml(cls.teacherPhone)}</span><span>${cls.students.length} ${escapeHtml(t('studentUnit'))}</span>` : '';
       }
       document.getElementById('attendanceDate').value = appState.currentDate || todayISO();
+      updateAutoBackupBadge();
     }
 
     function calcClassStats(cls, mode, dateStr) {
@@ -912,15 +1042,11 @@
         const dayMap = (cls.attendance && cls.attendance[d]) || {};
         cls.students.forEach(s => {
           const st = dayMap[s.id]?.status;
-          if (st === 'present') present++;
-          else if (st === 'late') late++;
-          else if (st === 'excused') excused++;
-          else if (st === 'absent') absent++;
+          if (st === 'present') present++; else if (st === 'late') late++; else if (st === 'excused') excused++; else if (st === 'absent') absent++;
         });
       });
       const rec = present + late + excused + absent;
-      const rate = rec ? Math.round(((present + late) / rec) * 100) : 0;
-      return { totalStudents: cls.students.length, totalTeachers: countClassTeachers(cls), present, late, excused, absent, rate };
+      return { totalStudents: cls.students.length, totalTeachers: countClassTeachers(cls), present, late, excused, absent, rate: rec ? Math.round(((present + late) / rec) * 100) : 0 };
     }
 
     function renderOverview() {
@@ -930,171 +1056,88 @@
       document.getElementById('overviewThead').innerHTML = isKm
         ? '<tr><th>ល.រ</th><th>កម្រិត</th><th>ថ្នាក់</th><th>ទីតាំង</th><th>គ្រូបង្រៀន</th><th class="text-center">ចំនួនគ្រូ</th><th>លេខទូរស័ព្ទ</th><th class="text-center">សិស្ស/កុមារ</th><th class="text-center">វត្តមាន</th><th class="text-center">យឺត</th><th class="text-center">ច្បាប់</th><th class="text-center">អត់ច្បាប់</th><th class="text-center">%</th><th class="text-right">មើល</th></tr>'
         : '<tr><th>STT</th><th>Cấp</th><th>Tên lớp</th><th>Địa điểm</th><th>Giáo viên</th><th class="text-center">SL GV</th><th>Số điện thoại</th><th class="text-center">HS/Trẻ</th><th class="text-center">Có mặt</th><th class="text-center">Đi muộn</th><th class="text-center">Vắng CP</th><th class="text-center">Vắng KP</th><th class="text-center">Tỷ lệ %</th><th class="text-right">Thao tác</th></tr>';
-
       let sSt = 0, sP = 0, sL = 0, sE = 0, sA = 0;
-      const rows = appState.classes.map((cls, i) => {
+      document.getElementById('overviewTableBody').innerHTML = appState.classes.map((cls, i) => {
         const st = calcClassStats(cls, mode, d);
         sSt += st.totalStudents; sP += st.present; sL += st.late; sE += st.excused; sA += st.absent;
         return `<tr><td class="text-slate-600">${i + 1}</td><td class="whitespace-nowrap"><span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-[#0f5132] text-[11px] font-semibold">${escapeHtml(getLevelLabel(cls.level))}</span></td><td class="font-semibold whitespace-nowrap">${escapeHtml(cls.name)}</td><td class="whitespace-nowrap">${escapeHtml(cls.venue || '-')}</td><td>${escapeHtml(formatTeachers(cls))}</td><td class="text-center font-semibold">${st.totalTeachers}</td><td class="whitespace-nowrap">${escapeHtml(cls.teacherPhone)}</td><td class="text-center">${st.totalStudents}</td><td class="text-center text-emerald-700 font-semibold">${st.present}</td><td class="text-center text-amber-700 font-semibold">${st.late}</td><td class="text-center text-blue-700 font-semibold">${st.excused}</td><td class="text-center text-rose-700 font-semibold">${st.absent}</td><td class="text-center font-bold text-[#0f5132]">${st.rate}%</td><td class="text-right whitespace-nowrap"><button onclick="appState.currentClassId='${cls.id}';switchTab('attendance');" class="px-2 py-1 rounded bg-emerald-100 hover:bg-emerald-200 text-[#0f5132] text-[11px] font-semibold">${isKm ? 'បើក' : 'Xem lớp'}</button></td></tr>`;
       }).join('');
-      document.getElementById('overviewTableBody').innerHTML = rows;
-
       const sys = calcSystemStats(appState.classes);
       const rec = sP + sL + sE + sA;
       const rate = rec ? Math.round(((sP + sL) / rec) * 100) : 0;
       const cards = isKm
-        ? [
-            ['សរុបថ្នាក់', sys.totalClasses, `មត្តេយ្យ: ${sys.kgClasses} • បឋម: ${sys.priClasses}`],
-            ['សរុបគ្រូបង្រៀន', sys.totalTeachers, `មត្តេយ្យ: ${sys.kgTeachers} • បឋម: ${sys.priTeachers}`],
-            ['សិស្ស/កុមារ', sSt, ''],
-            ['វត្តមាន / យឺត', `${sP} / ${sL}`, ''],
-            ['ច្បាប់ / អត់ច្បាប់', `${sE} / ${sA}`, ''],
-            ['អត្រាវត្តមាន', rate + '%', '']
-          ]
-        : [
-            ['Tổng lớp', sys.totalClasses, `MG: ${sys.kgClasses} • TH: ${sys.priClasses}`],
-            ['Tổng giáo viên', sys.totalTeachers, `MG: ${sys.kgTeachers} • TH: ${sys.priTeachers}`],
-            ['học sinh/ trẻ', sSt, ''],
-            ['Có mặt / Muộn', `${sP} / ${sL}`, ''],
-            ['Vắng CP / KP', `${sE} / ${sA}`, ''],
-            ['Tỷ lệ CC', rate + '%', '']
-          ];
+        ? [['សរុបថ្នាក់', sys.totalClasses, `មត្តេយ្យ: ${sys.kgClasses} • បឋម: ${sys.priClasses}`], ['សរុបគ្រូបង្រៀន', sys.totalTeachers, `មត្តេយ្យ: ${sys.kgTeachers} • បឋម: ${sys.priTeachers}`], ['សិស្ស/កុមារ', sSt, ''], ['វត្តមាន / យឺត', `${sP} / ${sL}`, ''], ['ច្បាប់ / អត់ច្បាប់', `${sE} / ${sA}`, ''], ['អត្រាវត្តមាន', rate + '%', '']]
+        : [['Tổng lớp', sys.totalClasses, `MG: ${sys.kgClasses} • TH: ${sys.priClasses}`], ['Tổng giáo viên', sys.totalTeachers, `MG: ${sys.kgTeachers} • TH: ${sys.priTeachers}`], ['học sinh/ trẻ', sSt, ''], ['Có mặt / Muộn', `${sP} / ${sL}`, ''], ['Vắng CP / KP', `${sE} / ${sA}`, ''], ['Tỷ lệ CC', rate + '%', '']];
       document.getElementById('overviewCards').innerHTML = cards.map(([l, v, sub]) => `<div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm"><div class="text-[11px] sm:text-xs text-slate-500">${l}</div><div class="text-xl sm:text-2xl font-bold text-[#0f5132] mt-1">${v}</div>${sub ? `<div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(sub)}</div>` : ''}</div>`).join('');
     }
 
     function renderAttendance() {
-      const cls = getCurrentClass();
-      const d = appState.currentDate || todayISO();
-      const locked = isDateCompleted(cls, d);
-      const editable = canEditAttendance(cls, d);
-      const isKm = currentLang === 'km';
-
+      const cls = getCurrentClass(), d = appState.currentDate || todayISO(), locked = isDateCompleted(cls, d), editable = canEditAttendance(cls, d), isKm = currentLang === 'km';
       const badge = document.getElementById('lockStatusBadge');
       badge.textContent = locked ? t('lockedBadge') : t('openBadge');
-      badge.className = locked
-        ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300'
-        : 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300';
-
-      const btnComplete = document.getElementById('txtCompleteAttendance');
-      const completeWrap = document.getElementById('btnCompleteAttendance');
+      badge.className = locked ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300' : 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300';
+      const btnComplete = document.getElementById('txtCompleteAttendance'), completeWrap = document.getElementById('btnCompleteAttendance');
       const canComplete = currentUser && cls && (isAdmin() || currentUser.assignedClassId === cls.id);
-      if (!canComplete) {
-        completeWrap.classList.add('hidden');
-      } else if (locked) {
-        completeWrap.classList.toggle('hidden', !isAdmin());
-        btnComplete.textContent = t('reopenAtt');
-      } else {
-        completeWrap.classList.remove('hidden');
-        btnComplete.textContent = t('completeAtt');
-      }
+      if (!canComplete) completeWrap.classList.add('hidden');
+      else if (locked) { completeWrap.classList.toggle('hidden', !isAdmin()); btnComplete.textContent = t('reopenAtt'); }
+      else { completeWrap.classList.remove('hidden'); btnComplete.textContent = t('completeAtt'); }
       document.getElementById('btnMarkAllPresent').classList.toggle('hidden', !editable);
-
-      document.getElementById('attendanceThead').innerHTML = isKm
-        ? '<tr><th>ល.រ</th><th>លេខសិស្ស/កុមារ</th><th>ឈ្មោះ</th><th>ភេទ</th><th>ស្ថានភាព</th><th>កំណត់សម្គាល់</th><th class="text-right">លម្អិត</th></tr>'
-        : '<tr><th>STT</th><th>Mã HS/Trẻ</th><th>Họ và tên</th><th>Giới tính</th><th>Trạng thái</th><th>Ghi chú</th><th class="text-right">Chi tiết</th></tr>';
-
-      if (!cls || !cls.students.length) {
-        document.getElementById('attendanceCards').innerHTML = '';
-        document.getElementById('attendanceTableBody').innerHTML = '';
-        return;
-      }
+      document.getElementById('attendanceThead').innerHTML = isKm ? '<tr><th>ល.រ</th><th>លេខសិស្ស/កុមារ</th><th>ឈ្មោះ</th><th>ភេទ</th><th>ស្ថានភាព</th><th>កំណត់សម្គាល់</th><th class="text-right">លម្អិត</th></tr>' : '<tr><th>STT</th><th>Mã HS/Trẻ</th><th>Họ và tên</th><th>Giới tính</th><th>Trạng thái</th><th>Ghi chú</th><th class="text-right">Chi tiết</th></tr>';
+      if (!cls || !cls.students.length) { document.getElementById('attendanceCards').innerHTML = ''; document.getElementById('attendanceTableBody').innerHTML = ''; return; }
       const dayMap = (cls.attendance && cls.attendance[d]) || {};
       let p = 0, l = 0, e = 0, a = 0;
-
       document.getElementById('attendanceTableBody').innerHTML = cls.students.map((s, idx) => {
         const rec = dayMap[s.id] || { status: '', note: '' };
         if (rec.status === 'present') p++; else if (rec.status === 'late') l++; else if (rec.status === 'excused') e++; else if (rec.status === 'absent') a++;
-        const opts = [
-          ['present', t('present'), 'emerald'],
-          ['late', t('late'), 'amber'],
-          ['excused', t('excused'), 'blue'],
-          ['absent', t('absent'), 'rose']
-        ].map(([st, lbl, col]) => {
-          const active = rec.status === st;
-          const dis = editable ? '' : 'disabled opacity-60 cursor-not-allowed';
-          return `<button ${dis} onclick="setAttendance('${s.id}','${st}')" class="px-2 py-1 rounded border text-[11px] font-medium ${active ? `bg-${col}-600 text-white border-${col}-600` : 'bg-white text-slate-700 border-slate-200'}">${lbl}</button>`;
-        }).join('');
+        const opts = [['present', t('present'), 'emerald'], ['late', t('late'), 'amber'], ['excused', t('excused'), 'blue'], ['absent', t('absent'), 'rose']].map(([st, lbl, col]) => `<button ${editable ? '' : 'disabled opacity-60 cursor-not-allowed'} onclick="setAttendance('${s.id}','${st}')" class="px-2 py-1 rounded border text-[11px] font-medium ${rec.status === st ? `bg-${col}-600 text-white border-${col}-600` : 'bg-white text-slate-700 border-slate-200'}">${lbl}</button>`).join('');
         return `<tr><td class="text-slate-600">${idx + 1}</td><td class="font-mono text-[11px] whitespace-nowrap">${escapeHtml(s.code)}</td><td class="font-medium whitespace-nowrap">${escapeHtml(s.name)}</td><td class="whitespace-nowrap">${escapeHtml(s.gender)}</td><td><div class="flex flex-wrap gap-1">${opts}</div></td><td><input ${editable ? '' : 'disabled'} value="${escapeHtml(rec.note)}" onchange="setAttendanceNote('${s.id}',this.value)" class="h-7 px-2 rounded border border-slate-300 text-xs w-full min-w-[120px] bg-white" /></td><td class="text-right whitespace-nowrap"><button onclick="openDetailModal('${s.id}')" class="text-[11px] text-[#0f5132] font-semibold hover:underline">${isKm ? 'លម្អិត' : 'Chi tiết'}</button></td></tr>`;
       }).join('');
-
       const cards = [[t('present'), p], [t('late'), l], [t('excused'), e], [t('absent'), a], [isKm ? 'សិស្ស/កុមារ' : 'học sinh/ trẻ', cls.students.length]];
       document.getElementById('attendanceCards').innerHTML = cards.map(([lbl, val]) => `<div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm"><div class="text-[11px] sm:text-xs text-slate-500">${lbl}</div><div class="text-xl sm:text-2xl font-bold text-[#0f5132] mt-1">${val}</div></div>`).join('');
     }
 
     async function setAttendance(stId, status) {
-      const cls = getCurrentClass();
-      const d = appState.currentDate || todayISO();
+      const cls = getCurrentClass(), d = appState.currentDate || todayISO();
       if (!canEditAttendance(cls, d)) return alert(isDateCompleted(cls, d) ? t('lockedMsg') : t('noPermMsg'));
-      if (!cls.attendance) cls.attendance = {};
-      if (!cls.attendance[d]) cls.attendance[d] = {};
+      if (!cls.attendance) cls.attendance = {}; if (!cls.attendance[d]) cls.attendance[d] = {};
       cls.attendance[d][stId] = { status, note: cls.attendance[d][stId]?.note || '' };
-      renderAll();
-      await saveToSupabase();
+      renderAll(); await saveToSupabase('attendance');
     }
-
     async function setAttendanceNote(stId, note) {
-      const cls = getCurrentClass();
-      const d = appState.currentDate || todayISO();
+      const cls = getCurrentClass(), d = appState.currentDate || todayISO();
       if (!canEditAttendance(cls, d)) return;
       if (!cls.attendance[d]) cls.attendance[d] = {};
       cls.attendance[d][stId] = { status: cls.attendance[d][stId]?.status || '', note };
-      await saveToSupabase();
+      await saveToSupabase('note');
     }
-
     async function markAllPresent() {
-      const cls = getCurrentClass();
-      const d = appState.currentDate || todayISO();
+      const cls = getCurrentClass(), d = appState.currentDate || todayISO();
       if (!canEditAttendance(cls, d)) return alert(t('lockedMsg'));
       if (!cls.attendance[d]) cls.attendance[d] = {};
       cls.students.forEach(s => { cls.attendance[d][s.id] = { status: 'present', note: cls.attendance[d][s.id]?.note || '' }; });
-      renderAll();
-      await saveToSupabase();
+      renderAll(); await saveToSupabase('mark_all');
     }
-
     async function toggleCompleteAttendance() {
-      const cls = getCurrentClass();
-      const d = appState.currentDate || todayISO();
+      const cls = getCurrentClass(), d = appState.currentDate || todayISO();
       if (!currentUser || !cls || (!isAdmin() && currentUser.assignedClassId !== cls.id)) return alert(t('noPermMsg'));
       if (!cls.completedDates) cls.completedDates = {};
-      if (cls.completedDates[d]) {
-        if (!isAdmin()) return alert(t('lockedMsg'));
-        delete cls.completedDates[d];
-      } else {
-        cls.completedDates[d] = { by: currentUser.id, at: new Date().toISOString() };
-      }
-      renderAll();
-      await saveToSupabase();
+      if (cls.completedDates[d]) { if (!isAdmin()) return alert(t('lockedMsg')); delete cls.completedDates[d]; }
+      else cls.completedDates[d] = { by: currentUser.id, at: new Date().toISOString() };
+      renderAll(); await saveToSupabase('complete');
     }
 
     function renderStudents() {
-      const cls = getCurrentClass();
-      const editable = canManageStudents();
-      const isKm = currentLang === 'km';
+      const cls = getCurrentClass(), editable = canManageStudents(), isKm = currentLang === 'km';
       document.getElementById('btnAddStudent').classList.toggle('hidden', !editable);
       document.getElementById('lblImportExcel').classList.toggle('hidden', !editable);
-      document.getElementById('studentsThead').innerHTML = isKm
-        ? '<tr><th>ល.រ</th><th>លេខសិស្ស/កុមារ</th><th>ឈ្មោះ</th><th>ថ្ងៃកំណើត</th><th>ភេទ</th><th>លេខទូរស័ព្ទ</th><th class="text-right">សកម្មភាព</th></tr>'
-        : '<tr><th>STT</th><th>Mã HS/Trẻ</th><th>Họ và tên</th><th>Ngày sinh</th><th>Giới tính</th><th>SĐT khẩn cấp</th><th class="text-right">Thao tác</th></tr>';
+      document.getElementById('studentsThead').innerHTML = isKm ? '<tr><th>ល.រ</th><th>លេខសិស្ស/កុមារ</th><th>ឈ្មោះ</th><th>ថ្ងៃកំណើត</th><th>ភេទ</th><th>លេខទូរស័ព្ទ</th><th class="text-right">សកម្មភាព</th></tr>' : '<tr><th>STT</th><th>Mã HS/Trẻ</th><th>Họ và tên</th><th>Ngày sinh</th><th>Giới tính</th><th>SĐT khẩn cấp</th><th class="text-right">Thao tác</th></tr>';
       if (!cls || !cls.students.length) { document.getElementById('studentsTableBody').innerHTML = ''; return; }
-      document.getElementById('studentsTableBody').innerHTML = cls.students.map((s, i) => `
-        <tr><td class="text-slate-600">${i + 1}</td><td class="font-mono text-[11px] whitespace-nowrap">${escapeHtml(s.code)}</td><td class="font-medium whitespace-nowrap">${escapeHtml(s.name)}</td><td class="whitespace-nowrap">${escapeHtml(s.dob)}</td><td class="whitespace-nowrap">${escapeHtml(s.gender)}</td><td class="whitespace-nowrap">${escapeHtml(s.phone)}</td>
-        <td class="text-right space-x-2 whitespace-nowrap">
-          <button onclick="openDetailModal('${s.id}')" class="text-[11px] text-[#0f5132] font-semibold">${isKm ? 'លម្អិត' : 'Chi tiết'}</button>
-          ${editable ? `<button onclick="openStudentModal('edit','${s.id}')" class="text-[11px] text-amber-700 font-semibold">${isKm ? 'កែ' : 'Sửa'}</button><button onclick="deleteStudent('${s.id}')" class="text-[11px] text-rose-600 font-semibold">${isKm ? 'លុប' : 'Xóa'}</button>` : ''}
-        </td></tr>
-      `).join('');
+      document.getElementById('studentsTableBody').innerHTML = cls.students.map((s, i) => `<tr><td class="text-slate-600">${i + 1}</td><td class="font-mono text-[11px] whitespace-nowrap">${escapeHtml(s.code)}</td><td class="font-medium whitespace-nowrap">${escapeHtml(s.name)}</td><td class="whitespace-nowrap">${escapeHtml(s.dob)}</td><td class="whitespace-nowrap">${escapeHtml(s.gender)}</td><td class="whitespace-nowrap">${escapeHtml(s.phone)}</td><td class="text-right space-x-2 whitespace-nowrap"><button onclick="openDetailModal('${s.id}')" class="text-[11px] text-[#0f5132] font-semibold">${isKm ? 'លម្អិត' : 'Chi tiết'}</button>${editable ? `<button onclick="openStudentModal('edit','${s.id}')" class="text-[11px] text-amber-700 font-semibold">${isKm ? 'កែ' : 'Sửa'}</button><button onclick="deleteStudent('${s.id}')" class="text-[11px] text-rose-600 font-semibold">${isKm ? 'លុប' : 'Xóa'}</button>` : ''}</td></tr>`).join('');
     }
 
     function onChangeClassLevel(level) {
-      const p = document.getElementById('chkLevelPrimary');
-      const k = document.getElementById('chkLevelKindergarten');
-      if (level === 'primary') {
-        p.checked = true;
-        k.checked = false;
-      } else {
-        k.checked = true;
-        p.checked = false;
-      }
+      document.getElementById('chkLevelPrimary').checked = level === 'primary';
+      document.getElementById('chkLevelKindergarten').checked = level === 'kindergarten';
       syncTeacher2Field();
     }
     function syncTeacher2Field() {
@@ -1102,11 +1145,9 @@
       document.getElementById('teacher2Wrap').classList.toggle('hidden', !isKg);
       if (!isKg) document.getElementById('teacherName2Input').value = '';
     }
-
     function openClassModal(mode) {
       if (!canManageClassStructure()) return alert(t('noPermMsg'));
-      const cls = getCurrentClass();
-      classModalMode = mode;
+      const cls = getCurrentClass(); classModalMode = mode;
       const level = mode === 'edit' ? (cls?.level || 'primary') : 'primary';
       document.getElementById('chkLevelPrimary').checked = level !== 'kindergarten';
       document.getElementById('chkLevelKindergarten').checked = level === 'kindergarten';
@@ -1120,169 +1161,97 @@
     }
     function closeClassModal() { const m = document.getElementById('classModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     async function saveClass(e) {
-      e.preventDefault();
-      if (!canManageClassStructure()) return alert(t('noPermMsg'));
+      e.preventDefault(); if (!canManageClassStructure()) return alert(t('noPermMsg'));
       const level = document.getElementById('chkLevelKindergarten').checked ? 'kindergarten' : 'primary';
-      const name = document.getElementById('classNameInput').value.trim();
-      const venue = document.getElementById('classVenueInput').value.trim();
+      const name = document.getElementById('classNameInput').value.trim(), venue = document.getElementById('classVenueInput').value.trim();
       const teacherName = document.getElementById('teacherNameInput').value.trim();
       const teacherName2 = level === 'kindergarten' ? document.getElementById('teacherName2Input').value.trim() : '';
       const teacherPhone = document.getElementById('teacherPhoneInput').value.trim();
-      if (classModalMode === 'edit') {
-        const cls = getCurrentClass();
-        cls.level = level; cls.name = name; cls.venue = venue; cls.teacherName = teacherName; cls.teacherName2 = teacherName2; cls.teacherPhone = teacherPhone;
-      } else {
-        const id = 'cls_' + Date.now();
-        appState.classes.push({ id, level, name, venue, teacherName, teacherName2, teacherPhone, students: [], attendance: {}, completedDates: {} });
-        appState.currentClassId = id;
-      }
-      sortClassesABC(appState.classes);
-      closeClassModal(); renderAll(); await saveToSupabase();
+      if (classModalMode === 'edit') { const cls = getCurrentClass(); Object.assign(cls, { level, name, venue, teacherName, teacherName2, teacherPhone }); }
+      else { const id = 'cls_' + Date.now(); appState.classes.push({ id, level, name, venue, teacherName, teacherName2, teacherPhone, students: [], attendance: {}, completedDates: {} }); appState.currentClassId = id; }
+      sortClassesABC(appState.classes); closeClassModal(); renderAll(); await saveToSupabase('class');
     }
     async function deleteCurrentClass() {
       if (!canManageClassStructure()) return alert(t('noPermMsg'));
-      const cls = getCurrentClass();
-      if (!cls || appState.classes.length <= 1) return;
-      if (!confirm(`Xóa lớp "${cls.name}"?`)) return;
-      appState.classes = appState.classes.filter(c => c.id !== cls.id);
-      sortClassesABC(appState.classes);
-      appState.currentClassId = appState.classes[0].id;
-      renderAll(); await saveToSupabase();
+      const cls = getCurrentClass(); if (!cls || appState.classes.length <= 1 || !confirm(`Xóa lớp "${cls.name}"?`)) return;
+      appState.classes = appState.classes.filter(c => c.id !== cls.id); sortClassesABC(appState.classes); appState.currentClassId = appState.classes[0].id;
+      renderAll(); await saveToSupabase('delete_class');
     }
 
     function openStudentModal(mode, stId = null) {
       if (!canManageStudents()) return alert(t('noPermMsg'));
-      const cls = getCurrentClass();
-      studentModalMode = mode; editingStudentId = stId;
+      const cls = getCurrentClass(); studentModalMode = mode; editingStudentId = stId;
       const s = mode === 'edit' ? cls.students.find(x => x.id === stId) : null;
-      document.getElementById('stName').value = s?.name || '';
-      document.getElementById('stDob').value = s?.dob || '';
-      document.getElementById('stGender').value = s?.gender || 'ប Nam';
-      document.getElementById('stCode').value = s?.code || '';
-      document.getElementById('stFatherName').value = s?.fatherName || '';
-      document.getElementById('stFatherWork').value = s?.fatherWork || '';
-      document.getElementById('stMotherName').value = s?.motherName || '';
-      document.getElementById('stMotherWork').value = s?.motherWork || '';
-      document.getElementById('stPhone').value = s?.phone || '';
+      stName.value = s?.name || ''; stDob.value = s?.dob || ''; stGender.value = s?.gender || 'ប Nam'; stCode.value = s?.code || '';
+      stFatherName.value = s?.fatherName || ''; stFatherWork.value = s?.fatherWork || ''; stMotherName.value = s?.motherName || ''; stMotherWork.value = s?.motherWork || ''; stPhone.value = s?.phone || '';
       const m = document.getElementById('studentModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
     function closeStudentModal() { const m = document.getElementById('studentModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     async function saveStudent(e) {
-      e.preventDefault();
-      if (!canManageStudents()) return alert(t('noPermMsg'));
+      e.preventDefault(); if (!canManageStudents()) return alert(t('noPermMsg'));
       const cls = getCurrentClass();
-      const payload = {
-        name: stName.value.trim(), dob: stDob.value, gender: stGender.value, code: stCode.value.trim(),
-        fatherName: stFatherName.value.trim(), fatherWork: stFatherWork.value.trim(),
-        motherName: stMotherName.value.trim(), motherWork: stMotherWork.value.trim(), phone: stPhone.value.trim()
-      };
-      if (studentModalMode === 'edit') {
-        const i = cls.students.findIndex(x => x.id === editingStudentId);
-        if (i !== -1) cls.students[i] = { ...cls.students[i], ...payload };
-      } else {
-        cls.students.push({ id: 'st_' + Date.now(), ...payload });
-      }
-      closeStudentModal(); renderAll(); await saveToSupabase();
+      const payload = { name: stName.value.trim(), dob: stDob.value, gender: stGender.value, code: stCode.value.trim(), fatherName: stFatherName.value.trim(), fatherWork: stFatherWork.value.trim(), motherName: stMotherName.value.trim(), motherWork: stMotherWork.value.trim(), phone: stPhone.value.trim() };
+      if (studentModalMode === 'edit') { const i = cls.students.findIndex(x => x.id === editingStudentId); if (i !== -1) cls.students[i] = { ...cls.students[i], ...payload }; }
+      else cls.students.push({ id: 'st_' + Date.now(), ...payload });
+      closeStudentModal(); renderAll(); await saveToSupabase('student');
     }
     async function deleteStudent(stId) {
       if (!canManageStudents()) return alert(t('noPermMsg'));
-      const cls = getCurrentClass();
-      cls.students = cls.students.filter(x => x.id !== stId);
-      renderAll(); await saveToSupabase();
+      const cls = getCurrentClass(); cls.students = cls.students.filter(x => x.id !== stId);
+      renderAll(); await saveToSupabase('delete_student');
     }
     function openDetailModal(stId) {
-      const s = getCurrentClass()?.students.find(x => x.id === stId);
-      if (!s) return;
-      document.getElementById('detailModalBody').innerHTML = `
-        <div><b>${escapeHtml(s.name)}</b> (${escapeHtml(s.code)})</div>
-        <div>DOB: ${escapeHtml(s.dob)} • ${escapeHtml(s.gender)}</div>
-        <div>Cha: ${escapeHtml(s.fatherName)} (${escapeHtml(s.fatherWork)})</div>
-        <div>Mẹ: ${escapeHtml(s.motherName)} (${escapeHtml(s.motherWork)})</div>
-        <div>${escapeHtml(t('phoneLabel'))}: <b>${escapeHtml(s.phone)}</b></div>`;
+      const s = getCurrentClass()?.students.find(x => x.id === stId); if (!s) return;
+      document.getElementById('detailModalBody').innerHTML = `<div><b>${escapeHtml(s.name)}</b> (${escapeHtml(s.code)})</div><div>DOB: ${escapeHtml(s.dob)} • ${escapeHtml(s.gender)}</div><div>Cha: ${escapeHtml(s.fatherName)} (${escapeHtml(s.fatherWork)})</div><div>Mẹ: ${escapeHtml(s.motherName)} (${escapeHtml(s.motherWork)})</div><div>${escapeHtml(t('phoneLabel'))}: <b>${escapeHtml(s.phone)}</b></div>`;
       const m = document.getElementById('detailModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
 
     function openAccountsModal() {
       if (!isAdmin()) return;
-      document.getElementById('accClassInput').innerHTML = appState.classes.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
-      toggleAccClassSelect();
-      renderAccountsList();
+      accClassInput.innerHTML = appState.classes.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      toggleAccClassSelect(); renderAccountsList();
       const m = document.getElementById('accountsModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
     function closeAccountsModal() { const m = document.getElementById('accountsModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
-    function toggleAccClassSelect() {
-      document.getElementById('accClassInput').classList.toggle('hidden', document.getElementById('accRoleInput').value === 'admin');
-    }
+    function toggleAccClassSelect() { accClassInput.classList.toggle('hidden', accRoleInput.value === 'admin'); }
     function renderAccountsList() {
-      document.getElementById('accountsList').innerHTML = appState.accounts.map(a => {
+      accountsList.innerHTML = appState.accounts.map(a => {
         const clsName = appState.classes.find(c => c.id === a.assignedClassId)?.name || '-';
-        return `<div class="p-3 flex items-center justify-between bg-white">
-          <div><b>${escapeHtml(a.id)}</b> • <span class="text-xs px-2 py-0.5 rounded bg-emerald-50 text-[#0f5132] font-semibold">${a.role === 'admin' ? t('roleAdmin') : t('roleUser')}</span> ${a.role === 'user' ? `<span class="text-xs text-slate-500">(${escapeHtml(clsName)})</span>` : ''}</div>
-          ${a.id !== 'admin' ? `<button onclick="deleteAccount('${a.id}')" class="text-xs text-rose-600 font-semibold">Xóa</button>` : ''}
-        </div>`;
+        return `<div class="p-3 flex items-center justify-between bg-white"><div><b>${escapeHtml(a.id)}</b> • <span class="text-xs px-2 py-0.5 rounded bg-emerald-50 text-[#0f5132] font-semibold">${a.role === 'admin' ? t('roleAdmin') : t('roleUser')}</span> ${a.role === 'user' ? `<span class="text-xs text-slate-500">(${escapeHtml(clsName)})</span>` : ''}</div>${a.id !== 'admin' ? `<button onclick="deleteAccount('${a.id}')" class="text-xs text-rose-600 font-semibold">Xóa</button>` : ''}</div>`;
       }).join('');
     }
     async function addOrUpdateAccount(e) {
       e.preventDefault();
-      const id = accIdInput.value.trim();
-      const password = accPassInput.value;
-      const role = accRoleInput.value;
-      const assignedClassId = role === 'admin' ? '' : accClassInput.value;
-      const idx = appState.accounts.findIndex(a => a.id === id);
-      const acc = { id, password, role, assignedClassId };
+      const acc = { id: accIdInput.value.trim(), password: accPassInput.value, role: accRoleInput.value, assignedClassId: accRoleInput.value === 'admin' ? '' : accClassInput.value };
+      const idx = appState.accounts.findIndex(a => a.id === acc.id);
       if (idx !== -1) appState.accounts[idx] = acc; else appState.accounts.push(acc);
-      accIdInput.value = ''; accPassInput.value = '';
-      renderAccountsList(); await saveToSupabase();
+      accIdInput.value = ''; accPassInput.value = ''; renderAccountsList(); await saveToSupabase('account');
     }
-    async function deleteAccount(id) {
-      if (id === 'admin') return;
-      appState.accounts = appState.accounts.filter(a => a.id !== id);
-      renderAccountsList(); await saveToSupabase();
-    }
+    async function deleteAccount(id) { if (id === 'admin') return; appState.accounts = appState.accounts.filter(a => a.id !== id); renderAccountsList(); await saveToSupabase('delete_account'); }
 
     function exportAttendanceExcel() {
       const cls = getCurrentClass(); if (!cls || typeof XLSX === 'undefined') return;
-      const d = appState.currentDate || todayISO();
-      const dayMap = cls.attendance?.[d] || {};
+      const d = appState.currentDate || todayISO(), dayMap = cls.attendance?.[d] || {};
       const rows = [['STT', 'Mã học sinh/ trẻ', 'Họ tên', 'Giới tính', 'Trạng thái', 'Ghi chú']];
-      cls.students.forEach((s, i) => {
-        const rec = dayMap[s.id] || {};
-        rows.push([i + 1, s.code, s.name, s.gender, t(rec.status) || rec.status || '', rec.note || '']);
-      });
+      cls.students.forEach((s, i) => { const rec = dayMap[s.id] || {}; rows.push([i + 1, s.code, s.name, s.gender, t(rec.status) || rec.status || '', rec.note || '']); });
       const ws = XLSX.utils.aoa_to_sheet([[`${t('title')} - ${cls.name} (${getLevelLabel(cls.level)}, ${cls.venue || '-'}, ${d})`], ...rows]);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Diem_Danh');
-      XLSX.writeFile(wb, `Diem_Danh_${cls.name}_${d}.xlsx`);
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Diem_Danh'); XLSX.writeFile(wb, `Diem_Danh_${cls.name}_${d}.xlsx`);
     }
-
     function exportAttendancePDF() {
       const cls = getCurrentClass(); if (!cls) return;
-      const d = appState.currentDate || todayISO();
-      const dayMap = cls.attendance?.[d] || {};
-      const rowsHtml = cls.students.map((s, i) => {
-        const rec = dayMap[s.id] || {};
-        return `<tr><td>${i + 1}</td><td>${escapeHtml(s.code)}</td><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.gender)}</td><td>${escapeHtml(t(rec.status) || '-')}</td><td>${escapeHtml(rec.note || '')}</td></tr>`;
-      }).join('');
+      const d = appState.currentDate || todayISO(), dayMap = cls.attendance?.[d] || {};
+      const rowsHtml = cls.students.map((s, i) => { const rec = dayMap[s.id] || {}; return `<tr><td>${i + 1}</td><td>${escapeHtml(s.code)}</td><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.gender)}</td><td>${escapeHtml(t(rec.status) || '-')}</td><td>${escapeHtml(rec.note || '')}</td></tr>`; }).join('');
       const win = window.open('', '_blank');
       win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700&family=Noto+Sans+Khmer:wght@400;700&display=swap" rel="stylesheet"><style>body{font-family:"Be Vietnam Pro","Noto Sans Khmer",sans-serif;padding:24px}h2{color:#0f5132;margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left}th{background:#0f5132;color:#fff}</style></head><body><h2>${escapeHtml(t('title'))}</h2><div>${escapeHtml(cls.name)} (${escapeHtml(getLevelLabel(cls.level))}) • ${escapeHtml(t('venueLabel'))}: ${escapeHtml(cls.venue || '-')} • ${escapeHtml(t('teacherLabel'))}: ${escapeHtml(formatTeachers(cls))} • ${d}</div><table><thead><tr><th>STT</th><th>Mã học sinh/ trẻ</th><th>Họ tên</th><th>Giới tính</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead><tbody>${rowsHtml}</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
       win.document.close();
     }
-
     function downloadCSV(filename, rows) {
       const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-      a.download = filename; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = filename; a.click();
     }
     function exportOverviewCSV() {
-      const mode = document.getElementById('overviewFilter').value;
-      const d = appState.currentDate || todayISO();
-      const sys = calcSystemStats(appState.classes);
-      const rows = [
-        ['Tổng lớp', sys.totalClasses, 'Lớp Mẫu giáo', sys.kgClasses, 'Lớp Tiểu học', sys.priClasses, 'Tổng GV (không trùng)', sys.totalTeachers, 'GV Mẫu giáo', sys.kgTeachers, 'GV Tiểu học', sys.priTeachers],
-        [],
-        ['STT', 'Cấp', 'Tên lớp', 'Địa điểm', 'Giáo viên', 'Số lượng GV', 'Số điện thoại', 'học sinh/ trẻ', 'Có mặt', 'Đi muộn', 'Vắng CP', 'Vắng KP', 'Tỷ lệ %']
-      ];
+      const mode = document.getElementById('overviewFilter').value, d = appState.currentDate || todayISO(), sys = calcSystemStats(appState.classes);
+      const rows = [['Tổng lớp', sys.totalClasses, 'Lớp Mẫu giáo', sys.kgClasses, 'Lớp Tiểu học', sys.priClasses, 'Tổng GV (không trùng)', sys.totalTeachers, 'GV Mẫu giáo', sys.kgTeachers, 'GV Tiểu học', sys.priTeachers], [], ['STT', 'Cấp', 'Tên lớp', 'Địa điểm', 'Giáo viên', 'Số lượng GV', 'Số điện thoại', 'học sinh/ trẻ', 'Có mặt', 'Đi muộn', 'Vắng CP', 'Vắng KP', 'Tỷ lệ %']];
       appState.classes.forEach((cls, i) => { const st = calcClassStats(cls, mode, d); rows.push([i + 1, getLevelLabel(cls.level), cls.name, cls.venue || '', formatTeachers(cls), st.totalTeachers, cls.teacherPhone, st.totalStudents, st.present, st.late, st.excused, st.absent, st.rate + '%']); });
       downloadCSV(`Thong_Ke_Khu_Lien_Hop_Nong_Nghiep_Snuol_${d}.csv`, rows);
     }
@@ -1294,12 +1263,8 @@
     }
     function downloadExcelTemplate() {
       if (typeof XLSX === 'undefined') return;
-      const ws = XLSX.utils.aoa_to_sheet([
-        ['Họ và tên', 'Ngày sinh', 'Giới tính', 'Mã học sinh/ trẻ', 'Họ tên cha', 'Đơn vị cha', 'Họ tên mẹ', 'Đơn vị mẹ', 'Số điện thoại khẩn cấp'],
-        ['Nguyễn Văn A', '2008-05-15', 'ប Nam', 'HS101', 'Nguyễn Văn B', 'Khu liên hợp nông nghiệp Snuol', 'Trần Thị C', 'Khu liên hợp nông nghiệp Snuol', '0912345678']
-      ]);
-      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'HS');
-      XLSX.writeFile(wb, 'Mau_Nhap_Hoc_Sinh.xlsx');
+      const ws = XLSX.utils.aoa_to_sheet([['Họ và tên', 'Ngày sinh', 'Giới tính', 'Mã học sinh/ trẻ', 'Họ tên cha', 'Đơn vị cha', 'Họ tên mẹ', 'Đơn vị mẹ', 'Số điện thoại khẩn cấp'], ['Nguyễn Văn A', '2008-05-15', 'ប Nam', 'HS101', 'Nguyễn Văn B', 'Khu liên hợp nông nghiệp Snuol', 'Trần Thị C', 'Khu liên hợp nông nghiệp Snuol', '0912345678']]);
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'HS'); XLSX.writeFile(wb, 'Mau_Nhap_Hoc_Sinh.xlsx');
     }
     function handleExcelImport(ev) {
       if (!canManageStudents()) { ev.target.value = ''; return alert(t('noPermMsg')); }
@@ -1313,7 +1278,7 @@
           const data = { name: String(x[0]).trim(), dob: String(x[1]).trim(), gender, code: String(x[3]).trim(), fatherName: String(x[4]).trim(), fatherWork: String(x[5]).trim(), motherName: String(x[6]).trim(), motherWork: String(x[7]).trim(), phone: String(x[8]).trim() };
           return { rowNum: i + 2, isValid: Boolean(data.name && data.code && data.phone), data };
         });
-        document.getElementById('importPreviewBody').innerHTML = pendingImportRows.map(p => `<tr class="${p.isValid ? '' : 'bg-rose-50'}"><td>${p.rowNum}</td><td>${escapeHtml(p.data.code)}</td><td>${escapeHtml(p.data.name)}</td><td>${escapeHtml(p.data.dob)}</td><td>${escapeHtml(p.data.gender)}</td><td>${escapeHtml(p.data.phone)}</td><td>${p.isValid ? 'OK' : 'Lỗi'}</td></tr>`).join('');
+        importPreviewBody.innerHTML = pendingImportRows.map(p => `<tr class="${p.isValid ? '' : 'bg-rose-50'}"><td>${p.rowNum}</td><td>${escapeHtml(p.data.code)}</td><td>${escapeHtml(p.data.name)}</td><td>${escapeHtml(p.data.dob)}</td><td>${escapeHtml(p.data.gender)}</td><td>${escapeHtml(p.data.phone)}</td><td>${p.isValid ? 'OK' : 'Lỗi'}</td></tr>`).join('');
         const m = document.getElementById('importPreviewModal'); m.classList.remove('hidden'); m.classList.add('flex');
       };
       r.readAsArrayBuffer(f);
@@ -1323,7 +1288,7 @@
       if (!canManageStudents()) return alert(t('noPermMsg'));
       const cls = getCurrentClass();
       pendingImportRows.filter(x => x.isValid).forEach((v, i) => cls.students.push({ id: 'st_' + Date.now() + '_' + i, ...v.data }));
-      closeImportPreview(); renderAll(); await saveToSupabase();
+      closeImportPreview(); renderAll(); await saveToSupabase('import');
     }
     function exportBackupJSON() {
       const a = document.createElement('a');
@@ -1337,16 +1302,25 @@
       r.onload = async e => {
         const parsed = JSON.parse(e.target.result);
         if (!Array.isArray(parsed.classes)) return;
+        await saveSnapshotIDB('before_json_restore', appState);
         appState = { ...createDefaultState(), ...parsed };
-        sortClassesABC(appState.classes);
-        renderAll(); await saveToSupabase();
+        sortClassesABC(appState.classes); renderAll(); await saveToSupabase('restore_json');
       };
       r.readAsText(f);
     }
 
     (async function init() {
       applyI18n();
+      backupDirHandle = await loadDirHandleIDB();
+      if (backupDirHandle) {
+        try {
+          const perm = await backupDirHandle.queryPermission({ mode: 'readwrite' });
+          autoBackupEnabled = perm === 'granted';
+          updateAutoBackupBadge(perm === 'granted' ? 'ready' : 'needPerm');
+        } catch (e) { updateAutoBackupBadge('off'); }
+      }
       await syncFromCloud(false);
+      setInterval(() => { if (currentUser) runFolderBackup('interval_30m', false); }, 30 * 60 * 1000);
       if (window.lucide) lucide.createIcons();
     })();
   </script>
