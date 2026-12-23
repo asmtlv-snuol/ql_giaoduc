@@ -162,7 +162,7 @@
       <form onsubmit="handleLogin(event)" class="p-5 sm:p-6 space-y-4">
         <div>
           <label id="lblLoginId" class="block text-sm font-semibold text-slate-700 mb-1">ID tài khoản</label>
-          <input id="loginIdInput" type="text" required autocomplete="username" placeholder="VD: admin hoặc gv_snuol" class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700" />
+          <input id="loginIdInput" type="text" required autocomplete="username" placeholder="ID" class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700" />
         </div>
         <div>
           <label id="lblLoginPass" class="block text-sm font-semibold text-slate-700 mb-1">Mật khẩu</label>
@@ -231,7 +231,7 @@
         <div class="mint-panel space-y-2 sm:space-y-2.5">
           <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
             <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
-              <select id="classSelect" onchange="onChangeClass()" class="col-span-2 sm:col-span-1 h-10 sm:h-9 px-3 rounded-lg bg-white text-slate-800 border border-[#74c69d] text-sm font-semibold sm:min-w-[180px] focus:outline-none"></select>
+              <select id="classSelect" onchange="onChangeClass()" class="col-span-2 sm:col-span-1 h-10 sm:h-9 px-3 rounded-lg bg-white text-slate-800 border border-[#74c69d] text-sm font-semibold sm:min-w-[200px] focus:outline-none"></select>
               <button id="btnCreateClass" onclick="openClassModal('create')" class="h-10 sm:h-9 px-3 rounded-lg btn-gold text-xs sm:text-sm inline-flex items-center justify-center gap-1">
                 <i data-lucide="plus" class="w-4 h-4"></i> <span id="txtCreateClass">Tạo lớp</span>
               </button>
@@ -287,10 +287,10 @@
             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> <span id="txtExportOverviewCsv">Xuất CSV thống kê</span>
           </button>
         </div>
-        <div id="overviewCards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3"></div>
+        <div id="overviewCards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 sm:gap-3"></div>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="table-scroll">
-            <table class="w-full text-xs sm:text-sm text-left min-w-[760px]">
+            <table class="w-full text-xs sm:text-sm text-left min-w-[900px]">
               <thead id="overviewThead" class="bg-emerald-950 text-emerald-50 text-[11px] sm:text-xs uppercase"></thead>
               <tbody id="overviewTableBody" class="divide-y divide-slate-100"></tbody>
             </table>
@@ -376,12 +376,33 @@
       </div>
       <form onsubmit="saveClass(event)" class="p-5 space-y-4">
         <div>
+          <label id="lblClassLevel" class="block text-sm font-medium text-slate-700 mb-1.5">Cấp học *</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 cursor-pointer bg-slate-50 has-[:checked]:bg-emerald-50 has-[:checked]:border-[#0f5132]">
+              <input type="checkbox" id="chkLevelPrimary" onchange="onChangeClassLevel('primary')" class="w-4 h-4 accent-[#0f5132]" />
+              <span id="txtLevelPrimary" class="text-sm font-semibold text-slate-800">Tiểu học</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 cursor-pointer bg-slate-50 has-[:checked]:bg-emerald-50 has-[:checked]:border-[#0f5132]">
+              <input type="checkbox" id="chkLevelKindergarten" onchange="onChangeClassLevel('kindergarten')" class="w-4 h-4 accent-[#0f5132]" />
+              <span id="txtLevelKindergarten" class="text-sm font-semibold text-slate-800">Mẫu giáo</span>
+            </label>
+          </div>
+        </div>
+        <div>
           <label id="lblClassName" class="block text-sm font-medium text-slate-700 mb-1">Tên lớp *</label>
           <input id="classNameInput" type="text" required class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm" />
         </div>
         <div>
-          <label id="lblTeacherName" class="block text-sm font-medium text-slate-700 mb-1">Giáo viên *</label>
+          <label id="lblClassVenue" class="block text-sm font-medium text-slate-700 mb-1">Địa điểm tổ chức *</label>
+          <input id="classVenueInput" type="text" required placeholder="VD: Khu nhà trẻ số 1 / Lô A" class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label id="lblTeacherName" class="block text-sm font-medium text-slate-700 mb-1">Giáo viên 1 *</label>
           <input id="teacherNameInput" type="text" required class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm" />
+        </div>
+        <div id="teacher2Wrap" class="hidden">
+          <label id="lblTeacherName2" class="block text-sm font-medium text-slate-700 mb-1">Giáo viên 2 (Mẫu giáo)</label>
+          <input id="teacherName2Input" type="text" placeholder="Tùy chọn" class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm" />
         </div>
         <div>
           <label id="lblTeacherPhone" class="block text-sm font-medium text-slate-700 mb-1">Số điện thoại *</label>
@@ -507,8 +528,9 @@
         addStudent: 'Thêm học sinh/ trẻ', template: 'Mẫu Excel', importExcel: 'Nhập Excel', exportStudentsCsv: 'Xuất CSV',
         syncCloud: 'Đã lưu đám mây', syncOffline: 'Chế độ cục bộ', syncing: 'Đang đồng bộ...',
         present: 'Có mặt', late: 'Đi muộn', excused: 'Vắng CP', absent: 'Vắng KP',
-        teacherLabel: 'Giáo viên', phoneLabel: 'Số điện thoại', studentUnit: 'học sinh/ trẻ',
-        noPermMsg: 'Bạn chỉ có quyền chỉnh sửa lớp được phân quản lý.',
+        teacherLabel: 'Giáo viên', venueLabel: 'Địa điểm', phoneLabel: 'Số điện thoại', studentUnit: 'học sinh/ trẻ',
+        levelPrimary: 'Tiểu học', levelKindergarten: 'Mẫu giáo',
+        noPermMsg: 'Chỉ tài khoản Quản lý mới có quyền thực hiện thao tác này.',
         lockedMsg: 'Ngày này đã bấm Hoàn thành. Chỉ Quản lý mới có quyền sửa.'
       },
       km: {
@@ -532,14 +554,28 @@
         addStudent: 'បន្ថែមសិស្ស/កុមារ', template: 'គំរូ Excel', importExcel: 'នាំចូល Excel', exportStudentsCsv: 'នាំចេញ CSV',
         syncCloud: 'បានរក្សាទុកលើពពក', syncOffline: 'ម៉ូដក្រៅបណ្តាញ', syncing: 'កំពុងធ្វើសមកាលកម្ម...',
         present: 'មានវត្តមាន', late: 'មកយឺត', excused: 'មានច្បាប់', absent: 'អត់ច្បាប់',
-        teacherLabel: 'គ្រូបង្រៀន', phoneLabel: 'លេខទូរស័ព្ទ', studentUnit: 'សិស្ស/កុមារ',
-        noPermMsg: 'អ្នកអាចកែបានតែថ្នាក់ដែលបានចាត់តាំងប៉ុណ្ណោះ។',
+        teacherLabel: 'គ្រូបង្រៀន', venueLabel: 'ទីតាំង', phoneLabel: 'លេខទូរស័ព្ទ', studentUnit: 'សិស្ស/កុមារ',
+        levelPrimary: 'បឋមសិក្សា', levelKindergarten: 'មត្តេយ្យសិក្សា',
+        noPermMsg: 'មានតែគណនីអ្នកគ្រប់គ្រងប៉ុណ្ណោះដែលមានសិទ្ធិធ្វើសកម្មភាពនេះ។',
         lockedMsg: 'ថ្ងៃនេះបានបញ្ចប់ហើយ។ មានតែអ្នកគ្រប់គ្រងទេដែលអាចកែបាន។'
       }
     };
 
     function todayISO() { return new Date().toISOString().slice(0, 10); }
     function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.vi[key] || key; }
+
+    function sortClassesABC(classes) {
+      if (!Array.isArray(classes)) return [];
+      const locale = currentLang === 'km' ? 'km' : 'vi';
+      classes.sort((a, b) => {
+        const na = String(a?.name || '').trim();
+        const nb = String(b?.name || '').trim();
+        const cmp = na.localeCompare(nb, locale, { sensitivity: 'base', numeric: true });
+        if (cmp !== 0) return cmp;
+        return String(a?.venue || '').localeCompare(String(b?.venue || ''), locale, { sensitivity: 'base' });
+      });
+      return classes;
+    }
 
     function createDefaultState() {
       const d = todayISO();
@@ -552,8 +588,11 @@
         ],
         classes: [{
           id: 'cls_sample_1',
+          level: 'primary',
           name: 'Lớp 12A1 (Mẫu)',
+          venue: 'Khu nhà trẻ số 1',
           teacherName: 'Nguyễn Thị Hương',
+          teacherName2: '',
           teacherPhone: '0912345678',
           students: [
             { id: 'st_1', code: 'HS001', name: 'Nguyễn Minh Anh', dob: '2008-05-12', gender: 'ស Nữ', fatherName: 'Nguyễn Văn Hùng', fatherWork: 'Kỹ sư', motherName: 'Trần Thị Lan', motherWork: 'Giáo viên', phone: '0912000101' },
@@ -599,7 +638,8 @@
         optCurrentDate: 'optCurrentDate', optAllDates: 'optAllDates', txtExportOverviewCsv: 'exportOverviewCsv',
         lblAttDate: 'lblAttDate', txtMarkAll: 'markAll', txtExportExcel: 'exportExcel', txtExportPdf: 'exportPdf',
         studentsHeading: 'studentsHeading', studentsSub: 'studentsSub',
-        txtAddStudent: 'addStudent', txtTemplate: 'template', txtImportExcel: 'importExcel', txtExportStudentsCsv: 'exportStudentsCsv'
+        txtAddStudent: 'addStudent', txtTemplate: 'template', txtImportExcel: 'importExcel', txtExportStudentsCsv: 'exportStudentsCsv',
+        txtLevelPrimary: 'levelPrimary', txtLevelKindergarten: 'levelKindergarten'
       };
       Object.entries(map).forEach(([id, key]) => {
         const el = document.getElementById(id);
@@ -608,18 +648,32 @@
     }
 
     function isAdmin() { return currentUser && currentUser.role === 'admin'; }
-    function canEditClass(cls) {
+    function canManageClassStructure() { return isAdmin(); }
+    function canManageStudents() { return isAdmin(); }
+    function canEditAttendance(cls, dateStr) {
       if (!currentUser || !cls) return false;
       if (isAdmin()) return true;
-      return currentUser.assignedClassId === cls.id;
+      if (currentUser.assignedClassId !== cls.id) return false;
+      return !isDateCompleted(cls, dateStr);
     }
     function isDateCompleted(cls, dateStr) {
       return Boolean(cls && cls.completedDates && cls.completedDates[dateStr]);
     }
-    function canEditAttendance(cls, dateStr) {
-      if (!canEditClass(cls)) return false;
-      if (isAdmin()) return true;
-      return !isDateCompleted(cls, dateStr);
+    function getLevelLabel(level) {
+      return level === 'kindergarten' ? t('levelKindergarten') : t('levelPrimary');
+    }
+    function countClassTeachers(cls) {
+      if (!cls) return 0;
+      const t1 = String(cls.teacherName || '').trim() ? 1 : 0;
+      const t2 = cls.level === 'kindergarten' && String(cls.teacherName2 || '').trim() ? 1 : 0;
+      return t1 + t2;
+    }
+    function formatTeachers(cls) {
+      if (!cls) return '';
+      if (cls.level === 'kindergarten' && cls.teacherName2) {
+        return `${cls.teacherName}, ${cls.teacherName2}`;
+      }
+      return cls.teacherName || '';
     }
 
     function handleLogin(e) {
@@ -664,6 +718,7 @@
     }
 
     async function saveToSupabase() {
+      sortClassesABC(appState.classes);
       try { localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState)); } catch (e) {}
       if (!supabaseClient) { setSyncText('syncOffline'); return false; }
       setSyncText('syncing');
@@ -690,7 +745,13 @@
           if (!Array.isArray(appState.accounts) || !appState.accounts.length) {
             appState.accounts = createDefaultState().accounts;
           }
-          appState.classes.forEach(c => { if (!c.completedDates) c.completedDates = {}; });
+          appState.classes.forEach(c => {
+            if (!c.completedDates) c.completedDates = {};
+            if (!c.level) c.level = 'primary';
+            if (c.venue === undefined) c.venue = '';
+            if (c.teacherName2 === undefined) c.teacherName2 = '';
+          });
+          sortClassesABC(appState.classes);
           if (currentUser) {
             const refreshed = appState.accounts.find(a => a.id === currentUser.id);
             if (refreshed) currentUser = refreshed;
@@ -699,12 +760,16 @@
           if (currentUser) renderAll();
           if (showAlert) alert(t('syncCloud'));
         } else {
+          sortClassesABC(appState.classes);
           await saveToSupabase();
         }
       } catch (err) {
         try {
           const bk = JSON.parse(localStorage.getItem(LOCAL_BACKUP_KEY) || 'null');
-          if (bk && Array.isArray(bk.classes)) appState = bk;
+          if (bk && Array.isArray(bk.classes)) {
+            appState = bk;
+            sortClassesABC(appState.classes);
+          }
         } catch (e) {}
         setSyncText('syncOffline');
         if (currentUser) renderAll();
@@ -747,6 +812,7 @@
     }
 
     function renderAll() {
+      sortClassesABC(appState.classes);
       renderHeader();
       renderOverview();
       renderAttendance();
@@ -759,6 +825,7 @@
       const admin = isAdmin();
       document.getElementById('btnAccountsModal').classList.toggle('hidden', !admin);
       document.getElementById('btnCreateClass').classList.toggle('hidden', !admin);
+      document.getElementById('btnEditClass').classList.toggle('hidden', !admin);
       document.getElementById('btnDeleteClass').classList.toggle('hidden', !admin);
       document.getElementById('lblRestoreJson').classList.toggle('hidden', !admin);
 
@@ -767,17 +834,16 @@
 
       const sel = document.getElementById('classSelect');
       sel.innerHTML = appState.classes.map(c =>
-        `<option value="${c.id}" ${c.id === appState.currentClassId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
+        `<option value="${c.id}" ${c.id === appState.currentClassId ? 'selected' : ''}>[${escapeHtml(getLevelLabel(c.level))}] ${escapeHtml(c.name)}</option>`
       ).join('');
 
       const cls = getCurrentClass();
-      document.getElementById('btnEditClass').classList.toggle('hidden', !canEditClass(cls));
       const infoBar = document.getElementById('teacherInfoBar');
       if (infoBar) {
         infoBar.style.display = 'flex';
         infoBar.classList.remove('hidden');
         infoBar.innerHTML = cls
-          ? `<span><b>${escapeHtml(cls.name)}</b></span><span>${escapeHtml(t('teacherLabel'))}: ${escapeHtml(cls.teacherName)}</span><span>${escapeHtml(t('phoneLabel'))}: ${escapeHtml(cls.teacherPhone)}</span><span>${cls.students.length} ${escapeHtml(t('studentUnit'))}</span>`
+          ? `<span><b>${escapeHtml(cls.name)}</b> (${escapeHtml(getLevelLabel(cls.level))})</span>${cls.venue ? `<span>${escapeHtml(t('venueLabel'))}: ${escapeHtml(cls.venue)}</span>` : ''}<span>${escapeHtml(t('teacherLabel'))}: ${escapeHtml(formatTeachers(cls))}</span><span>${escapeHtml(t('phoneLabel'))}: ${escapeHtml(cls.teacherPhone)}</span><span>${cls.students.length} ${escapeHtml(t('studentUnit'))}</span>`
           : '';
       }
       document.getElementById('attendanceDate').value = appState.currentDate || todayISO();
@@ -798,7 +864,7 @@
       });
       const rec = present + late + excused + absent;
       const rate = rec ? Math.round(((present + late) / rec) * 100) : 0;
-      return { totalStudents: cls.students.length, present, late, excused, absent, rate };
+      return { totalStudents: cls.students.length, totalTeachers: countClassTeachers(cls), present, late, excused, absent, rate };
     }
 
     function renderOverview() {
@@ -806,22 +872,22 @@
       const d = appState.currentDate || todayISO();
       const isKm = currentLang === 'km';
       document.getElementById('overviewThead').innerHTML = isKm
-        ? '<tr><th class="px-4 py-3">ល.រ</th><th class="px-4 py-3">ថ្នាក់</th><th class="px-4 py-3">គ្រូបង្រៀន</th><th class="px-4 py-3">លេខទូរស័ព្ទ</th><th class="px-4 py-3 text-center">សិស្ស/កុមារ</th><th class="px-4 py-3 text-center">វត្តមាន</th><th class="px-4 py-3 text-center">យឺត</th><th class="px-4 py-3 text-center">ច្បាប់</th><th class="px-4 py-3 text-center">អត់ច្បាប់</th><th class="px-4 py-3 text-center">%</th><th class="px-4 py-3 text-right">មើល</th></tr>'
-        : '<tr><th class="px-4 py-3">STT</th><th class="px-4 py-3">Tên lớp</th><th class="px-4 py-3">Giáo viên</th><th class="px-4 py-3">Số điện thoại</th><th class="px-4 py-3 text-center">học sinh/ trẻ</th><th class="px-4 py-3 text-center">Có mặt</th><th class="px-4 py-3 text-center">Đi muộn</th><th class="px-4 py-3 text-center">Vắng CP</th><th class="px-4 py-3 text-center">Vắng KP</th><th class="px-4 py-3 text-center">Tỷ lệ %</th><th class="px-4 py-3 text-right">Thao tác</th></tr>';
+        ? '<tr><th class="px-4 py-3">ល.រ</th><th class="px-4 py-3">កម្រិត</th><th class="px-4 py-3">ថ្នាក់</th><th class="px-4 py-3">ទីតាំង</th><th class="px-4 py-3">គ្រូបង្រៀន</th><th class="px-4 py-3 text-center">ចំនួនគ្រូ</th><th class="px-4 py-3">លេខទូរស័ព្ទ</th><th class="px-4 py-3 text-center">សិស្ស/កុមារ</th><th class="px-4 py-3 text-center">វត្តមាន</th><th class="px-4 py-3 text-center">យឺត</th><th class="px-4 py-3 text-center">ច្បាប់</th><th class="px-4 py-3 text-center">អត់ច្បាប់</th><th class="px-4 py-3 text-center">%</th><th class="px-4 py-3 text-right">មើល</th></tr>'
+        : '<tr><th class="px-4 py-3">STT</th><th class="px-4 py-3">Cấp</th><th class="px-4 py-3">Tên lớp</th><th class="px-4 py-3">Địa điểm</th><th class="px-4 py-3">Giáo viên</th><th class="px-4 py-3 text-center">SL GV</th><th class="px-4 py-3">Số điện thoại</th><th class="px-4 py-3 text-center">học sinh/ trẻ</th><th class="px-4 py-3 text-center">Có mặt</th><th class="px-4 py-3 text-center">Đi muộn</th><th class="px-4 py-3 text-center">Vắng CP</th><th class="px-4 py-3 text-center">Vắng KP</th><th class="px-4 py-3 text-center">Tỷ lệ %</th><th class="px-4 py-3 text-right">Thao tác</th></tr>';
 
-      let sCls = 0, sSt = 0, sP = 0, sL = 0, sE = 0, sA = 0;
+      let sCls = 0, sGv = 0, sSt = 0, sP = 0, sL = 0, sE = 0, sA = 0;
       const rows = appState.classes.map((cls, i) => {
         const st = calcClassStats(cls, mode, d);
-        sCls++; sSt += st.totalStudents; sP += st.present; sL += st.late; sE += st.excused; sA += st.absent;
-        return `<tr class="hover:bg-slate-50"><td class="px-4 py-3">${i + 1}</td><td class="px-4 py-3 font-semibold">${escapeHtml(cls.name)}</td><td class="px-4 py-3">${escapeHtml(cls.teacherName)}</td><td class="px-4 py-3">${escapeHtml(cls.teacherPhone)}</td><td class="px-4 py-3 text-center">${st.totalStudents}</td><td class="px-4 py-3 text-center text-emerald-700 font-semibold">${st.present}</td><td class="px-4 py-3 text-center text-amber-700 font-semibold">${st.late}</td><td class="px-4 py-3 text-center text-blue-700 font-semibold">${st.excused}</td><td class="px-4 py-3 text-center text-rose-700 font-semibold">${st.absent}</td><td class="px-4 py-3 text-center font-bold text-[#0f5132]">${st.rate}%</td><td class="px-4 py-3 text-right"><button onclick="appState.currentClassId='${cls.id}';switchTab('attendance');" class="px-2.5 py-1.5 rounded bg-emerald-50 text-[#0f5132] text-xs font-semibold">${isKm ? 'បើក' : 'Xem lớp'}</button></td></tr>`;
+        sCls++; sGv += st.totalTeachers; sSt += st.totalStudents; sP += st.present; sL += st.late; sE += st.excused; sA += st.absent;
+        return `<tr class="hover:bg-slate-50"><td class="px-4 py-3">${i + 1}</td><td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-emerald-50 text-[#0f5132] text-xs font-semibold">${escapeHtml(getLevelLabel(cls.level))}</span></td><td class="px-4 py-3 font-semibold">${escapeHtml(cls.name)}</td><td class="px-4 py-3">${escapeHtml(cls.venue || '-')}</td><td class="px-4 py-3">${escapeHtml(formatTeachers(cls))}</td><td class="px-4 py-3 text-center font-semibold">${st.totalTeachers}</td><td class="px-4 py-3">${escapeHtml(cls.teacherPhone)}</td><td class="px-4 py-3 text-center">${st.totalStudents}</td><td class="px-4 py-3 text-center text-emerald-700 font-semibold">${st.present}</td><td class="px-4 py-3 text-center text-amber-700 font-semibold">${st.late}</td><td class="px-4 py-3 text-center text-blue-700 font-semibold">${st.excused}</td><td class="px-4 py-3 text-center text-rose-700 font-semibold">${st.absent}</td><td class="px-4 py-3 text-center font-bold text-[#0f5132]">${st.rate}%</td><td class="px-4 py-3 text-right"><button onclick="appState.currentClassId='${cls.id}';switchTab('attendance');" class="px-2.5 py-1.5 rounded bg-emerald-50 text-[#0f5132] text-xs font-semibold">${isKm ? 'បើក' : 'Xem lớp'}</button></td></tr>`;
       }).join('');
       document.getElementById('overviewTableBody').innerHTML = rows;
 
       const rec = sP + sL + sE + sA;
       const rate = rec ? Math.round(((sP + sL) / rec) * 100) : 0;
       const cards = isKm
-        ? [['ថ្នាក់', sCls], ['សិស្ស/កុមារ', sSt], ['វត្តមាន', sP], ['យឺត', sL], ['ច្បាប់', sE], ['អត់ច្បាប់', sA], ['អត្រា', rate + '%']]
-        : [['Tổng lớp', sCls], ['học sinh/ trẻ', sSt], ['Có mặt', sP], ['Đi muộn', sL], ['Vắng CP', sE], ['Vắng KP', sA], ['Tỷ lệ CC', rate + '%']];
+        ? [['ថ្នាក់', sCls], ['សរុបគ្រូបង្រៀន', sGv], ['សិស្ស/កុមារ', sSt], ['វត្តមាន', sP], ['យឺត', sL], ['ច្បាប់', sE], ['អត់ច្បាប់', sA], ['អត្រា', rate + '%']]
+        : [['Tổng lớp', sCls], ['Tổng giáo viên', sGv], ['học sinh/ trẻ', sSt], ['Có mặt', sP], ['Đi muộn', sL], ['Vắng CP', sE], ['Vắng KP', sA], ['Tỷ lệ CC', rate + '%']];
       document.getElementById('overviewCards').innerHTML = cards.map(([l, v]) => `<div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm"><div class="text-[11px] sm:text-xs text-slate-500">${l}</div><div class="text-xl sm:text-2xl font-bold text-[#0f5132] mt-1">${v}</div></div>`).join('');
     }
 
@@ -840,7 +906,8 @@
 
       const btnComplete = document.getElementById('txtCompleteAttendance');
       const completeWrap = document.getElementById('btnCompleteAttendance');
-      if (!canEditClass(cls)) {
+      const canComplete = currentUser && cls && (isAdmin() || currentUser.assignedClassId === cls.id);
+      if (!canComplete) {
         completeWrap.classList.add('hidden');
       } else if (locked) {
         completeWrap.classList.toggle('hidden', !isAdmin());
@@ -916,7 +983,7 @@
     async function toggleCompleteAttendance() {
       const cls = getCurrentClass();
       const d = appState.currentDate || todayISO();
-      if (!canEditClass(cls)) return alert(t('noPermMsg'));
+      if (!currentUser || !cls || (!isAdmin() && currentUser.assignedClassId !== cls.id)) return alert(t('noPermMsg'));
       if (!cls.completedDates) cls.completedDates = {};
       if (cls.completedDates[d]) {
         if (!isAdmin()) return alert(t('lockedMsg'));
@@ -930,7 +997,7 @@
 
     function renderStudents() {
       const cls = getCurrentClass();
-      const editable = canEditClass(cls);
+      const editable = canManageStudents();
       const isKm = currentLang === 'km';
       document.getElementById('btnAddStudent').classList.toggle('hidden', !editable);
       document.getElementById('lblImportExcel').classList.toggle('hidden', !editable);
@@ -947,45 +1014,74 @@
       `).join('');
     }
 
+    function onChangeClassLevel(level) {
+      const p = document.getElementById('chkLevelPrimary');
+      const k = document.getElementById('chkLevelKindergarten');
+      if (level === 'primary') {
+        p.checked = true;
+        k.checked = false;
+      } else {
+        k.checked = true;
+        p.checked = false;
+      }
+      syncTeacher2Field();
+    }
+    function syncTeacher2Field() {
+      const isKg = document.getElementById('chkLevelKindergarten').checked;
+      document.getElementById('teacher2Wrap').classList.toggle('hidden', !isKg);
+      if (!isKg) document.getElementById('teacherName2Input').value = '';
+    }
+
     function openClassModal(mode) {
+      if (!canManageClassStructure()) return alert(t('noPermMsg'));
       const cls = getCurrentClass();
-      if (mode === 'create' && !isAdmin()) return alert(t('noPermMsg'));
-      if (mode === 'edit' && !canEditClass(cls)) return alert(t('noPermMsg'));
       classModalMode = mode;
+      const level = mode === 'edit' ? (cls?.level || 'primary') : 'primary';
+      document.getElementById('chkLevelPrimary').checked = level !== 'kindergarten';
+      document.getElementById('chkLevelKindergarten').checked = level === 'kindergarten';
       document.getElementById('classNameInput').value = mode === 'edit' ? cls.name : '';
+      document.getElementById('classVenueInput').value = mode === 'edit' ? (cls.venue || '') : '';
       document.getElementById('teacherNameInput').value = mode === 'edit' ? cls.teacherName : '';
+      document.getElementById('teacherName2Input').value = mode === 'edit' ? (cls.teacherName2 || '') : '';
       document.getElementById('teacherPhoneInput').value = mode === 'edit' ? cls.teacherPhone : '';
+      syncTeacher2Field();
       const m = document.getElementById('classModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
     function closeClassModal() { const m = document.getElementById('classModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     async function saveClass(e) {
       e.preventDefault();
+      if (!canManageClassStructure()) return alert(t('noPermMsg'));
+      const level = document.getElementById('chkLevelKindergarten').checked ? 'kindergarten' : 'primary';
       const name = document.getElementById('classNameInput').value.trim();
+      const venue = document.getElementById('classVenueInput').value.trim();
       const teacherName = document.getElementById('teacherNameInput').value.trim();
+      const teacherName2 = level === 'kindergarten' ? document.getElementById('teacherName2Input').value.trim() : '';
       const teacherPhone = document.getElementById('teacherPhoneInput').value.trim();
       if (classModalMode === 'edit') {
         const cls = getCurrentClass();
-        cls.name = name; cls.teacherName = teacherName; cls.teacherPhone = teacherPhone;
+        cls.level = level; cls.name = name; cls.venue = venue; cls.teacherName = teacherName; cls.teacherName2 = teacherName2; cls.teacherPhone = teacherPhone;
       } else {
         const id = 'cls_' + Date.now();
-        appState.classes.push({ id, name, teacherName, teacherPhone, students: [], attendance: {}, completedDates: {} });
+        appState.classes.push({ id, level, name, venue, teacherName, teacherName2, teacherPhone, students: [], attendance: {}, completedDates: {} });
         appState.currentClassId = id;
       }
+      sortClassesABC(appState.classes);
       closeClassModal(); renderAll(); await saveToSupabase();
     }
     async function deleteCurrentClass() {
-      if (!isAdmin()) return alert(t('noPermMsg'));
+      if (!canManageClassStructure()) return alert(t('noPermMsg'));
       const cls = getCurrentClass();
       if (!cls || appState.classes.length <= 1) return;
       if (!confirm(`Xóa lớp "${cls.name}"?`)) return;
       appState.classes = appState.classes.filter(c => c.id !== cls.id);
+      sortClassesABC(appState.classes);
       appState.currentClassId = appState.classes[0].id;
       renderAll(); await saveToSupabase();
     }
 
     function openStudentModal(mode, stId = null) {
+      if (!canManageStudents()) return alert(t('noPermMsg'));
       const cls = getCurrentClass();
-      if (!canEditClass(cls)) return alert(t('noPermMsg'));
       studentModalMode = mode; editingStudentId = stId;
       const s = mode === 'edit' ? cls.students.find(x => x.id === stId) : null;
       document.getElementById('stName').value = s?.name || '';
@@ -1002,6 +1098,7 @@
     function closeStudentModal() { const m = document.getElementById('studentModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     async function saveStudent(e) {
       e.preventDefault();
+      if (!canManageStudents()) return alert(t('noPermMsg'));
       const cls = getCurrentClass();
       const payload = {
         name: stName.value.trim(), dob: stDob.value, gender: stGender.value, code: stCode.value.trim(),
@@ -1017,8 +1114,8 @@
       closeStudentModal(); renderAll(); await saveToSupabase();
     }
     async function deleteStudent(stId) {
+      if (!canManageStudents()) return alert(t('noPermMsg'));
       const cls = getCurrentClass();
-      if (!canEditClass(cls)) return alert(t('noPermMsg'));
       cls.students = cls.students.filter(x => x.id !== stId);
       renderAll(); await saveToSupabase();
     }
@@ -1081,7 +1178,7 @@
         const rec = dayMap[s.id] || {};
         rows.push([i + 1, s.code, s.name, s.gender, t(rec.status) || rec.status || '', rec.note || '']);
       });
-      const ws = XLSX.utils.aoa_to_sheet([[`${t('title')} - ${cls.name} (${d})`], ...rows]);
+      const ws = XLSX.utils.aoa_to_sheet([[`${t('title')} - ${cls.name} (${getLevelLabel(cls.level)}, ${cls.venue || '-'}, ${d})`], ...rows]);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Diem_Danh');
       XLSX.writeFile(wb, `Diem_Danh_${cls.name}_${d}.xlsx`);
@@ -1096,7 +1193,7 @@
         return `<tr><td>${i + 1}</td><td>${escapeHtml(s.code)}</td><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.gender)}</td><td>${escapeHtml(t(rec.status) || '-')}</td><td>${escapeHtml(rec.note || '')}</td></tr>`;
       }).join('');
       const win = window.open('', '_blank');
-      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700&family=Noto+Sans+Khmer:wght@400;700&display=swap" rel="stylesheet"><style>body{font-family:"Be Vietnam Pro","Noto Sans Khmer",sans-serif;padding:24px}h2{color:#0f5132;margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#0f5132;color:#fff}</style></head><body><h2>${escapeHtml(t('title'))}</h2><div>${escapeHtml(cls.name)} • ${escapeHtml(t('teacherLabel'))}: ${escapeHtml(cls.teacherName)} • ${d}</div><table><thead><tr><th>STT</th><th>Mã học sinh/ trẻ</th><th>Họ tên</th><th>Giới tính</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead><tbody>${rowsHtml}</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700&family=Noto+Sans+Khmer:wght@400;700&display=swap" rel="stylesheet"><style>body{font-family:"Be Vietnam Pro","Noto Sans Khmer",sans-serif;padding:24px}h2{color:#0f5132;margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#0f5132;color:#fff}</style></head><body><h2>${escapeHtml(t('title'))}</h2><div>${escapeHtml(cls.name)} (${escapeHtml(getLevelLabel(cls.level))}) • ${escapeHtml(t('venueLabel'))}: ${escapeHtml(cls.venue || '-')} • ${escapeHtml(t('teacherLabel'))}: ${escapeHtml(formatTeachers(cls))} • ${d}</div><table><thead><tr><th>STT</th><th>Mã học sinh/ trẻ</th><th>Họ tên</th><th>Giới tính</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead><tbody>${rowsHtml}</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
       win.document.close();
     }
 
@@ -1109,8 +1206,8 @@
     function exportOverviewCSV() {
       const mode = document.getElementById('overviewFilter').value;
       const d = appState.currentDate || todayISO();
-      const rows = [['STT', 'Tên lớp', 'Giáo viên', 'Số điện thoại', 'học sinh/ trẻ', 'Có mặt', 'Đi muộn', 'Vắng CP', 'Vắng KP', 'Tỷ lệ %']];
-      appState.classes.forEach((cls, i) => { const st = calcClassStats(cls, mode, d); rows.push([i + 1, cls.name, cls.teacherName, cls.teacherPhone, st.totalStudents, st.present, st.late, st.excused, st.absent, st.rate + '%']); });
+      const rows = [['STT', 'Cấp', 'Tên lớp', 'Địa điểm', 'Giáo viên', 'Số lượng GV', 'Số điện thoại', 'học sinh/ trẻ', 'Có mặt', 'Đi muộn', 'Vắng CP', 'Vắng KP', 'Tỷ lệ %']];
+      appState.classes.forEach((cls, i) => { const st = calcClassStats(cls, mode, d); rows.push([i + 1, getLevelLabel(cls.level), cls.name, cls.venue || '', formatTeachers(cls), st.totalTeachers, cls.teacherPhone, st.totalStudents, st.present, st.late, st.excused, st.absent, st.rate + '%']); });
       downloadCSV(`Thong_Ke_Khu_Lien_Hop_Nong_Nghiep_Snuol_${d}.csv`, rows);
     }
     function exportStudentsCSV() {
@@ -1129,6 +1226,7 @@
       XLSX.writeFile(wb, 'Mau_Nhap_Hoc_Sinh.xlsx');
     }
     function handleExcelImport(ev) {
+      if (!canManageStudents()) { ev.target.value = ''; return alert(t('noPermMsg')); }
       const f = ev.target.files[0]; ev.target.value = ''; if (!f || typeof XLSX === 'undefined') return;
       const r = new FileReader();
       r.onload = e => {
@@ -1146,6 +1244,7 @@
     }
     function closeImportPreview() { const m = document.getElementById('importPreviewModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     async function confirmExcelImport() {
+      if (!canManageStudents()) return alert(t('noPermMsg'));
       const cls = getCurrentClass();
       pendingImportRows.filter(x => x.isValid).forEach((v, i) => cls.students.push({ id: 'st_' + Date.now() + '_' + i, ...v.data }));
       closeImportPreview(); renderAll(); await saveToSupabase();
@@ -1163,6 +1262,7 @@
         const parsed = JSON.parse(e.target.result);
         if (!Array.isArray(parsed.classes)) return;
         appState = { ...createDefaultState(), ...parsed };
+        sortClassesABC(appState.classes);
         renderAll(); await saveToSupabase();
       };
       r.readAsText(f);
