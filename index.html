@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol</title>
+  <title>Quản lý giáo dục Khu liên hợp nông nghiệp Snuol</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -180,24 +180,20 @@
 <body class="min-h-screen">
 
   <!-- MÀN HÌNH ĐĂNG NHẬP -->
-  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-3 sm:p-4 agri-header">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-emerald-900/15">
-      <div class="px-5 py-4 sm:px-6 sm:py-5 bg-[#0f5132] text-white flex items-center justify-between gap-3 border-b-2 border-[#d4a017]">
-        <div class="min-w-0">
-          <div class="inline-flex items-center bg-white rounded-md px-2.5 py-1 shadow-sm">
-            <span class="thaco-wordmark text-sm sm:text-base">THACO AGRI</span>
-          </div>
-          <h2 id="loginTitle" class="text-xs sm:text-sm font-bold mt-2 leading-snug">Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol</h2>
-        </div>
-        <div class="inline-flex rounded-lg overflow-hidden border border-white/25 bg-black/20 shrink-0">
-          <button type="button" onclick="setLang('vi')" id="loginLangVi" class="flag-btn active" title="Tiếng Việt" aria-label="Tiếng Việt">
-            <svg viewBox="0 0 30 20" class="w-7 h-5 rounded-[2px]">
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4" style="background: linear-gradient(145deg, #003824 0%, #004d33 55%, #005c3d 100%);">
+    <div class="bg-white rounded-2xl max-w-[440px] w-full shadow-2xl overflow-hidden border border-white/10">
+      <!-- Phần trên: Header card nền xanh ngọc đậm (#006943), chữ căn giữa -->
+      <div class="relative px-6 pt-7 pb-6 bg-[#006943] text-white text-center">
+        <!-- Góc trên bên phải: Nút chuyển đổi ngôn ngữ bằng lá cờ SVG Việt Nam & Campuchia -->
+        <div class="absolute top-3.5 right-3.5 inline-flex rounded-lg overflow-hidden border border-white/25 bg-black/15">
+          <button type="button" onclick="setLang('vi')" id="loginLangVi" class="flag-btn active" title="Tiếng Việt" aria-label="Tiếng Việt" style="width: 38px; height: 30px;">
+            <svg viewBox="0 0 30 20" class="w-6 h-4 rounded-[2px]">
               <rect width="30" height="20" fill="#da251d" />
               <polygon points="15,4 17.8,12.5 10.6,7.3 19.4,7.3 12.2,12.5" fill="#ff0" />
             </svg>
           </button>
-          <button type="button" onclick="setLang('km')" id="loginLangKm" class="flag-btn" title="ភាសាខ្មែរ" aria-label="ភាសាខ្មែរ">
-            <svg viewBox="0 0 30 20" class="w-7 h-5 rounded-[2px]">
+          <button type="button" onclick="setLang('km')" id="loginLangKm" class="flag-btn" title="ភាសាខ្មែរ" aria-label="ភាសាខ្មែរ" style="width: 38px; height: 30px;">
+            <svg viewBox="0 0 30 20" class="w-6 h-4 rounded-[2px]">
               <rect width="30" height="5" y="0" fill="#032ea1" />
               <rect width="30" height="10" y="5" fill="#e00025" />
               <rect width="30" height="5" y="15" fill="#032ea1" />
@@ -205,21 +201,26 @@
             </svg>
           </button>
         </div>
+
+        <div class="text-2xl sm:text-[26px] font-extrabold tracking-wide leading-tight mt-2">THACO AGRI</div>
+        <h2 id="loginTitle" class="text-[13px] sm:text-sm font-bold uppercase tracking-wide mt-1.5 leading-snug text-white">QUẢN LÝ GIÁO DỤC KHU LIÊN HỢP NÔNG NGHIỆP SNUOL</h2>
+        <p id="loginSubtitle" class="text-xs text-emerald-100/90 mt-1.5">Hệ thống theo dõi chuyên cần, hồ sơ học sinh/ trẻ &amp; thống kê</p>
       </div>
-      <form onsubmit="handleLogin(event)" class="p-5 sm:p-6 space-y-4">
+
+      <!-- Phần dưới: Form đăng nhập nền trắng -->
+      <form onsubmit="handleLogin(event)" class="p-6 sm:p-7 space-y-4 bg-white">
         <div>
-          <label id="lblLoginId" class="block text-sm font-semibold text-slate-700 mb-1">ID tài khoản</label>
-          <input id="loginIdInput" type="text" required autocomplete="username" placeholder="admin / gv_snuol" class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700" />
+          <label id="lblLoginId" class="block text-sm font-semibold text-slate-700 mb-1.5">ID đăng nhập *</label>
+          <input id="loginIdInput" type="text" required autocomplete="username" placeholder="ID" class="w-full h-11 px-4 rounded-xl bg-[#eef4ff] border border-blue-200 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#006943]/40 focus:border-[#006943]" />
         </div>
         <div>
-          <label id="lblLoginPass" class="block text-sm font-semibold text-slate-700 mb-1">Mật khẩu</label>
-          <input id="loginPassInput" type="password" required autocomplete="current-password" class="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700" />
+          <label id="lblLoginPass" class="block text-sm font-semibold text-slate-700 mb-1.5">Mật khẩu *</label>
+          <input id="loginPassInput" type="password" required autocomplete="current-password" placeholder="••••••" class="w-full h-11 px-4 rounded-xl bg-white border border-slate-300 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#006943]/40 focus:border-[#006943]" />
         </div>
         <p id="loginError" class="text-xs text-rose-600 hidden"></p>
-        <button id="btnLoginSubmit" type="submit" class="w-full h-11 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white font-semibold text-sm transition">Đăng nhập</button>
-        <div class="text-xs text-slate-600 bg-slate-50 rounded-lg p-3 border border-slate-200 text-center space-y-1">
-          <div id="loginHintTitle" class="font-semibold text-slate-700">Liên hệ với Bộ phận nghiệp vụ An sinh để cấp tài khoản</div>
-          <div class="text-[11px] text-slate-500">Demo: <b>admin / admin123</b> • <b>gv_snuol / 123456</b></div>
+        <button id="btnLoginSubmit" type="submit" class="w-full h-11 rounded-xl bg-[#006943] hover:bg-[#005435] text-white font-bold text-sm transition shadow-sm">Đăng nhập</button>
+        <div class="bg-[#f1f5f9] rounded-xl px-4 py-3 text-center">
+          <div id="loginHintTitle" class="text-xs font-medium text-slate-600">Liên hệ với Bộ phận nghiệp vụ An sinh để cấp tài khoản</div>
         </div>
       </form>
     </div>
@@ -235,7 +236,7 @@
               <span class="inline-flex items-center bg-white rounded-md px-2 py-1 shadow-sm shrink-0">
                 <span class="thaco-wordmark text-xs sm:text-base">THACO AGRI</span>
               </span>
-              <h1 id="appTitle" class="text-sm sm:text-base font-bold tracking-tight leading-snug">Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol</h1>
+              <h1 id="appTitle" class="text-sm sm:text-base font-bold tracking-tight leading-snug">Quản lý giáo dục Khu liên hợp nông nghiệp Snuol</h1>
               <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-white/15 text-white">
                 <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
                 <span id="syncText">Chế độ cục bộ</span>
@@ -636,9 +637,11 @@
 
     const I18N = {
       vi: {
-        title: 'Quản lý nhà trẻ, lớp học Khu liên hợp nông nghiệp Snuol',
+        title: 'Quản lý giáo dục Khu liên hợp nông nghiệp Snuol',
+        titleUpper: 'QUẢN LÝ GIÁO DỤC KHU LIÊN HỢP NÔNG NGHIỆP SNUOL',
+        loginSubtitle: 'Hệ thống theo dõi chuyên cần, hồ sơ học sinh/ trẻ & thống kê',
         subtitle: 'Theo dõi chuyên cần, hồ sơ học sinh/ trẻ & thống kê toàn Khu liên hợp nông nghiệp Snuol',
-        loginId: 'ID tài khoản', loginPass: 'Mật khẩu', loginBtn: 'Đăng nhập',
+        loginId: 'ID đăng nhập *', loginPass: 'Mật khẩu *', loginBtn: 'Đăng nhập',
         loginHint: 'Liên hệ với Bộ phận nghiệp vụ An sinh để cấp tài khoản',
         loginErr: 'Sai ID hoặc mật khẩu.',
         roleAdmin: 'Quản lý', roleUser: 'Người dùng',
@@ -671,9 +674,11 @@
         autoUnsupported: 'Trình duyệt không hỗ trợ ghi thư mục trực tiếp (vui lòng dùng Chrome/Edge máy tính).'
       },
       km: {
-        title: 'គ្រប់គ្រងមត្តេយ្យសិក្សា និងថ្នាក់រៀន តំបន់កសិកម្មរួម ស្នួល',
+        title: 'គ្រប់គ្រងអប់រំ តំបន់កសិកម្មរួម ស្នួល',
+        titleUpper: 'គ្រប់គ្រងអប់រំ តំបន់កសិកម្មរួម ស្នួល',
+        loginSubtitle: 'ប្រព័ន្ធតាមដានវត្តមាន ប្រវត្តិរូបសិស្ស/កុមារ និងស្ថិតិ',
         subtitle: 'តាមដានវត្តមាន ប្រវត្តិរូបសិស្ស/កុមារ និងស្ថិតិទូទាំងតំបន់កសិកម្មរួម ស្នួល',
-        loginId: 'លេខសម្គាល់គណនី (ID)', loginPass: 'ពាក្យសម្ងាត់', loginBtn: 'ចូលប្រព័ន្ធ',
+        loginId: 'លេខសម្គាល់គណនី (ID) *', loginPass: 'ពាក្យសម្ងាត់ *', loginBtn: 'ចូលប្រព័ន្ធ',
         loginHint: 'សូមទាក់ទងផ្នែកសុខុមាលភាពដើម្បីស្នើសុំគណនី',
         loginErr: 'ID ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។',
         roleAdmin: 'អ្នកគ្រប់គ្រង', roleUser: 'អ្នកប្រើប្រាស់',
@@ -1026,7 +1031,8 @@
 
     function applyI18n() {
       const map = {
-        loginTitle: 'title', lblLoginId: 'loginId', lblLoginPass: 'loginPass', btnLoginSubmit: 'loginBtn', loginHintTitle: 'loginHint',
+        loginTitle: 'titleUpper', loginSubtitle: 'loginSubtitle',
+        lblLoginId: 'loginId', lblLoginPass: 'loginPass', btnLoginSubmit: 'loginBtn', loginHintTitle: 'loginHint',
         appTitle: 'title', appSubtitle: 'subtitle', txtAccounts: 'accounts', txtLogout: 'logout',
         txtCreateClass: 'createClass', txtBackupMenu: 'backupMenu', lblMenuFolderTitle: 'menuFolderTitle',
         txtSync: 'sync', txtChangeFolder: 'changeFolder', txtSnapshots: 'snapshots', txtBackup: 'backup', txtRestore: 'restore',
