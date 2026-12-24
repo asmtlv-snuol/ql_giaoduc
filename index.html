@@ -230,23 +230,25 @@
   <div id="appShell" class="hidden">
     <header class="agri-header text-white sticky top-0 z-30 shadow-md no-print">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 space-y-2">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <span class="inline-flex items-center bg-white rounded-md px-2 py-1 shadow-sm shrink-0">
-                <span class="thaco-wordmark text-xs sm:text-base">THACO AGRI</span>
+        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-2.5">
+          <!-- Header 4 dòng theo yêu cầu -->
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center bg-white rounded-md px-2 py-0.5 shadow-sm shrink-0">
+                <span class="thaco-wordmark text-xs sm:text-sm">THACO AGRI</span>
               </span>
-              <h1 id="appTitle" class="text-sm sm:text-base font-bold tracking-tight leading-snug">Quản lý giáo dục Khu liên hợp nông nghiệp Snuol</h1>
               <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-white/15 text-white">
                 <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
                 <span id="syncText">Chế độ cục bộ</span>
               </span>
               <span id="autoBackupStatus" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-black/25 text-emerald-100"></span>
             </div>
-            <p id="appSubtitle" class="hidden sm:block text-xs text-emerald-100/90 mt-0.5">Theo dõi chuyên cần, hồ sơ học sinh/ trẻ &amp; thống kê toàn Khu liên hợp nông nghiệp Snuol</p>
+            <div id="appHeaderLine2" class="text-xs sm:text-sm font-bold uppercase tracking-wide text-amber-300 leading-tight pt-0.5">KHU LIÊN HỢP NÔNG NGHIỆP SNUOL</div>
+            <h1 id="appHeaderLine3" class="text-sm sm:text-base font-extrabold uppercase tracking-tight text-white leading-tight">QUẢN LÝ LỚP HỌC, NHÀ TRẺ</h1>
+            <p id="appHeaderLine4" class="text-[11px] sm:text-xs text-emerald-100/90 leading-tight">Hỗ trợ công tác quản lý giáo dục tại đơn vị</p>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
+          <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 lg:pt-1">
             <!-- Nút quốc kỳ chuyển đổi ngôn ngữ -->
             <div class="inline-flex rounded-lg overflow-hidden border border-white/25 bg-black/20">
               <button type="button" id="langBtnVi" onclick="setLang('vi')" class="flag-btn active" title="Tiếng Việt" aria-label="Tiếng Việt">
@@ -279,9 +281,9 @@
 
         <!-- Khung màu xanh lá nhạt: đơn giản hóa nút & gom nhóm Sao lưu & Đồng bộ -->
         <div class="mint-panel space-y-2">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <!-- Nhóm chọn lớp gọn gàng: Dropdown + Tạo lớp + icon Sửa / Xóa -->
-            <div class="flex items-center gap-1.5 min-w-0">
+          <div id="topControlsRow" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <!-- Nhóm chọn lớp gọn gàng: TỰ ĐỘNG ẨN khi ở tab Thống kê chung -->
+            <div id="classSelectorGroup" class="hidden flex items-center gap-1.5 min-w-0">
               <select id="classSelect" onchange="onChangeClass()" class="h-9 px-2.5 rounded-lg bg-white text-slate-800 border border-[#74c69d] text-xs sm:text-sm font-semibold min-w-0 flex-1 sm:flex-initial sm:min-w-[230px] focus:outline-none"></select>
               <button id="btnCreateClass" onclick="openClassModal('create')" class="h-9 px-2.5 sm:px-3 rounded-lg btn-gold text-xs sm:text-sm inline-flex items-center justify-center gap-1 shrink-0">
                 <i data-lucide="plus" class="w-4 h-4"></i> <span id="txtCreateClass">Tạo lớp</span>
@@ -295,7 +297,7 @@
             </div>
 
             <!-- Menu Dropdown gom gọn: Sao lưu & Đồng bộ -->
-            <div class="relative self-end sm:self-auto" id="backupMenuWrap">
+            <div class="relative self-end sm:self-auto ml-auto" id="backupMenuWrap">
               <button type="button" id="btnBackupMenu" onclick="toggleBackupMenu(event)" class="h-9 px-3 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm">
                 <i data-lucide="database-backup" class="w-4 h-4"></i>
                 <span id="txtBackupMenu">Sao lưu &amp; Đồng bộ</span>
@@ -346,10 +348,10 @@
               </div>
             </div>
           </div>
-
-          <div class="pt-2 border-t border-[#95d5b2] flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-            <div id="teacherInfoBar" class="text-xs text-[#0b3d26] flex flex-wrap items-center gap-x-3 gap-y-1"></div>
-            <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 md:pb-0">
+          <div id="tabsRow" class="pt-2 border-t border-[#95d5b2] flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+            <!-- Dòng thông tin giáo viên / địa điểm / SĐT / sĩ số: TỰ ĐỘNG ẨN khi ở tab Thống kê chung -->
+            <div id="teacherInfoBar" class="hidden text-xs text-[#0b3d26] flex-wrap items-center gap-x-3 gap-y-1"></div>
+            <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 md:pb-0 ml-auto">
               <button id="tabBtn-overview" onclick="switchTab('overview')" class="tab-btn active shrink-0">
                 <i data-lucide="bar-chart-3" class="w-4 h-4"></i> <span id="txtTabOverview">Thống kê chung</span>
               </button>
@@ -368,11 +370,19 @@
     <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-5 space-y-4">
       <!-- TAB 1: THỐNG KÊ CHUNG -->
       <section id="tab-overview" class="space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2 shadow-sm no-print">
-          <select id="overviewFilter" onchange="renderOverview()" class="h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white w-full sm:w-auto">
-            <option value="currentDate" id="optCurrentDate">Theo ngày đang chọn</option>
-            <option value="allDates" id="optAllDates">Tất cả các ngày đã điểm danh</option>
-          </select>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shadow-sm no-print">
+          <div class="flex flex-wrap items-center gap-2">
+            <label id="lblOverviewPeriod" class="text-xs sm:text-sm font-semibold text-slate-700">Thời gian:</label>
+            <select id="overviewFilter" onchange="onChangeOverviewMode()" class="h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white">
+              <option value="day" id="optOvDay">Theo ngày</option>
+              <option value="month" id="optOvMonth">Theo tháng</option>
+              <option value="year" id="optOvYear">Theo năm</option>
+              <option value="allDates" id="optAllDates">Tất cả các ngày</option>
+            </select>
+            <input type="date" id="overviewDateInput" onchange="renderOverview()" class="h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white" />
+            <input type="month" id="overviewMonthInput" onchange="renderOverview()" class="hidden h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white" />
+            <input type="number" id="overviewYearInput" min="2020" max="2100" step="1" onchange="renderOverview()" class="hidden h-9 w-24 px-3 rounded-lg border border-slate-300 text-sm bg-white" />
+          </div>
           <button onclick="exportOverviewCSV()" class="h-9 px-3.5 rounded-lg bg-[#0f5132] hover:bg-[#0b3d26] text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 w-full sm:w-auto">
             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> <span id="txtExportOverviewCsv">Xuất CSV thống kê</span>
           </button>
@@ -392,8 +402,14 @@
       <section id="tab-attendance" class="hidden space-y-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 shadow-sm">
           <div class="flex flex-wrap items-center gap-2">
-            <label id="lblAttDate" class="text-xs sm:text-sm font-semibold text-slate-700">Ngày điểm danh:</label>
-            <input type="date" id="attendanceDate" onchange="onChangeDate()" class="h-9 px-3 rounded-lg border border-slate-300 text-sm" />
+            <select id="attendanceViewMode" onchange="onChangeAttendanceMode()" class="h-9 px-3 rounded-lg border border-slate-300 text-sm font-semibold bg-white">
+              <option value="day" id="optAttDay">Theo ngày</option>
+              <option value="month" id="optAttMonth">Theo tháng</option>
+              <option value="year" id="optAttYear">Theo năm</option>
+            </select>
+            <input type="date" id="attendanceDate" onchange="onChangeDate()" class="h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white" />
+            <input type="month" id="attendanceMonthInput" onchange="renderAttendance()" class="hidden h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white" />
+            <input type="number" id="attendanceYearInput" min="2020" max="2100" step="1" onchange="renderAttendance()" class="hidden h-9 w-24 px-3 rounded-lg border border-slate-300 text-sm bg-white" />
             <span id="lockStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold"></span>
             <button id="btnMarkAllPresent" onclick="markAllPresent()" class="h-9 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-medium flex-1 sm:flex-initial">
               <span id="txtMarkAll">Tất cả Có mặt</span>
@@ -637,10 +653,13 @@
 
     const I18N = {
       vi: {
-        title: 'Quản lý giáo dục Khu liên hợp nông nghiệp Snuol',
-        titleUpper: 'QUẢN LÝ GIÁO DỤC KHU LIÊN HỢP NÔNG NGHIỆP SNUOL',
-        loginSubtitle: 'Hệ thống theo dõi chuyên cần, hồ sơ học sinh/ trẻ & thống kê',
-        subtitle: 'Theo dõi chuyên cần, hồ sơ học sinh/ trẻ & thống kê toàn Khu liên hợp nông nghiệp Snuol',
+        title: 'Quản lý lớp học, nhà trẻ - Khu liên hợp nông nghiệp Snuol',
+        titleUpper: 'QUẢN LÝ LỚP HỌC, NHÀ TRẺ',
+        headerLine2: 'KHU LIÊN HỢP NÔNG NGHIỆP SNUOL',
+        headerLine3: 'QUẢN LÝ LỚP HỌC, NHÀ TRẺ',
+        headerLine4: 'Hỗ trợ công tác quản lý giáo dục tại đơn vị',
+        loginSubtitle: 'Hỗ trợ công tác quản lý giáo dục tại đơn vị',
+        subtitle: 'Hỗ trợ công tác quản lý giáo dục tại đơn vị',
         loginId: 'ID đăng nhập *', loginPass: 'Mật khẩu *', loginBtn: 'Đăng nhập',
         loginHint: 'Liên hệ với Bộ phận nghiệp vụ An sinh để cấp tài khoản',
         loginErr: 'Sai ID hoặc mật khẩu.',
@@ -656,7 +675,8 @@
         backup: 'Tải file sao lưu JSON',
         restore: 'Khôi phục từ file JSON',
         tabOverview: 'Thống kê chung', tabAttendance: 'Điểm danh', tabStudents: 'Danh sách học sinh/ trẻ',
-        optCurrentDate: 'Theo ngày đang chọn', optAllDates: 'Tất cả các ngày đã điểm danh',
+        lblOverviewPeriod: 'Thời gian:',
+        optDay: 'Theo ngày', optMonth: 'Theo tháng', optYear: 'Theo năm', optAllDates: 'Tất cả các ngày',
         exportOverviewCsv: 'Xuất CSV thống kê',
         lblAttDate: 'Ngày điểm danh:', markAll: 'Tất cả Có mặt',
         completeAtt: 'Hoàn thành điểm danh', reopenAtt: 'Mở khóa sửa (Quản lý)',
@@ -674,10 +694,13 @@
         autoUnsupported: 'Trình duyệt không hỗ trợ ghi thư mục trực tiếp (vui lòng dùng Chrome/Edge máy tính).'
       },
       km: {
-        title: 'គ្រប់គ្រងអប់រំ តំបន់កសិកម្មរួម ស្នួល',
-        titleUpper: 'គ្រប់គ្រងអប់រំ តំបន់កសិកម្មរួម ស្នួល',
-        loginSubtitle: 'ប្រព័ន្ធតាមដានវត្តមាន ប្រវត្តិរូបសិស្ស/កុមារ និងស្ថិតិ',
-        subtitle: 'តាមដានវត្តមាន ប្រវត្តិរូបសិស្ស/កុមារ និងស្ថិតិទូទាំងតំបន់កសិកម្មរួម ស្នួល',
+        title: 'គ្រប់គ្រងថ្នាក់រៀន និងមត្តេយ្យសិក្សា - តំបន់កសិកម្មរួម ស្នួល',
+        titleUpper: 'គ្រប់គ្រងថ្នាក់រៀន និងមត្តេយ្យសិក្សា',
+        headerLine2: 'តំបន់កសិកម្មរួម ស្នួល',
+        headerLine3: 'គ្រប់គ្រងថ្នាក់រៀន និងមត្តេយ្យសិក្សា',
+        headerLine4: 'គាំទ្រការងារគ្រប់គ្រងអប់រំនៅអង្គភាព',
+        loginSubtitle: 'គាំទ្រការងារគ្រប់គ្រងអប់រំនៅអង្គភាព',
+        subtitle: 'គាំទ្រការងារគ្រប់គ្រងអប់រំនៅអង្គភាព',
         loginId: 'លេខសម្គាល់គណនី (ID) *', loginPass: 'ពាក្យសម្ងាត់ *', loginBtn: 'ចូលប្រព័ន្ធ',
         loginHint: 'សូមទាក់ទងផ្នែកសុខុមាលភាពដើម្បីស្នើសុំគណនី',
         loginErr: 'ID ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។',
@@ -693,7 +716,8 @@
         backup: 'ទាញយក JSON បម្រុងទុក',
         restore: 'ស្តារពីឯកសារ JSON',
         tabOverview: 'ស្ថិតិរួម', tabAttendance: 'វត្តមាន', tabStudents: 'បញ្ជីសិស្ស/កុមារ',
-        optCurrentDate: 'តាមថ្ងៃដែលបានជ្រើស', optAllDates: 'គ្រប់ថ្ងៃទាំងអស់',
+        lblOverviewPeriod: 'ពេលវេលា៖',
+        optDay: 'តាមថ្ងៃ', optMonth: 'តាមខែ', optYear: 'តាមឆ្នាំ', optAllDates: 'គ្រប់ថ្ងៃទាំងអស់',
         exportOverviewCsv: 'នាំចេញ CSV ស្ថិតិ',
         lblAttDate: 'ថ្ងៃស្រង់វត្តមាន:', markAll: 'មានវត្តមានទាំងអស់',
         completeAtt: 'បញ្ចប់វត្តមាន', reopenAtt: 'ដោះសោ (អ្នកគ្រប់គ្រង)',
@@ -805,6 +829,7 @@
     }
 
     let currentLang = 'vi';
+    let currentTab = 'overview';
     let appState = createDefaultState();
     let currentUser = null;
     let classModalMode = 'create';
@@ -1033,11 +1058,15 @@
       const map = {
         loginTitle: 'titleUpper', loginSubtitle: 'loginSubtitle',
         lblLoginId: 'loginId', lblLoginPass: 'loginPass', btnLoginSubmit: 'loginBtn', loginHintTitle: 'loginHint',
-        appTitle: 'title', appSubtitle: 'subtitle', txtAccounts: 'accounts', txtLogout: 'logout',
+        appHeaderLine2: 'headerLine2', appHeaderLine3: 'headerLine3', appHeaderLine4: 'headerLine4',
+        txtAccounts: 'accounts', txtLogout: 'logout',
         txtCreateClass: 'createClass', txtBackupMenu: 'backupMenu', lblMenuFolderTitle: 'menuFolderTitle',
         txtSync: 'sync', txtChangeFolder: 'changeFolder', txtSnapshots: 'snapshots', txtBackup: 'backup', txtRestore: 'restore',
         txtTabOverview: 'tabOverview', txtTabAttendance: 'tabAttendance', txtTabStudents: 'tabStudents',
-        optCurrentDate: 'optCurrentDate', optAllDates: 'optAllDates', txtExportOverviewCsv: 'exportOverviewCsv',
+        lblOverviewPeriod: 'lblOverviewPeriod',
+        optOvDay: 'optDay', optOvMonth: 'optMonth', optOvYear: 'optYear', optAllDates: 'optAllDates',
+        optAttDay: 'optDay', optAttMonth: 'optMonth', optAttYear: 'optYear',
+        txtExportOverviewCsv: 'exportOverviewCsv',
         lblAttDate: 'lblAttDate', txtMarkAll: 'markAll', txtExportExcel: 'exportExcel', txtExportPdf: 'exportPdf',
         studentsHeading: 'studentsHeading', studentsSub: 'studentsSub',
         txtAddStudent: 'addStudent', txtTemplate: 'template', txtImportExcel: 'importExcel', txtExportStudentsCsv: 'exportStudentsCsv',
@@ -1191,15 +1220,40 @@
 
     function getCurrentClass() { return appState.classes.find(c => c.id === appState.currentClassId) || appState.classes[0] || null; }
     function escapeHtml(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-    function ensureTeacherInfoBarVisible() { const infoBar = document.getElementById('teacherInfoBar'); if (infoBar) { infoBar.style.display = 'flex'; infoBar.classList.remove('hidden'); } }
+    function updateClassBarVisibility() {
+      const showClassBar = currentTab !== 'overview';
+      const selectorGroup = document.getElementById('classSelectorGroup');
+      const infoBar = document.getElementById('teacherInfoBar');
+      if (selectorGroup) selectorGroup.classList.toggle('hidden', !showClassBar);
+      if (infoBar) {
+        infoBar.classList.toggle('hidden', !showClassBar);
+        infoBar.style.display = showClassBar ? 'flex' : 'none';
+      }
+    }
 
     function switchTab(tab) {
+      currentTab = tab;
       ['overview', 'attendance', 'students'].forEach(k => {
         document.getElementById('tab-' + k)?.classList.toggle('hidden', k !== tab);
         document.getElementById('tabBtn-' + k)?.classList.toggle('active', k === tab);
       });
       renderAll();
-      ensureTeacherInfoBarVisible();
+    }
+
+    function onChangeOverviewMode() {
+      const mode = document.getElementById('overviewFilter').value;
+      document.getElementById('overviewDateInput').classList.toggle('hidden', mode !== 'day');
+      document.getElementById('overviewMonthInput').classList.toggle('hidden', mode !== 'month');
+      document.getElementById('overviewYearInput').classList.toggle('hidden', mode !== 'year');
+      renderOverview();
+    }
+
+    function onChangeAttendanceMode() {
+      const mode = document.getElementById('attendanceViewMode').value;
+      document.getElementById('attendanceDate').classList.toggle('hidden', mode !== 'day');
+      document.getElementById('attendanceMonthInput').classList.toggle('hidden', mode !== 'month');
+      document.getElementById('attendanceYearInput').classList.toggle('hidden', mode !== 'year');
+      renderAttendance();
     }
 
     function onChangeClass() { appState.currentClassId = document.getElementById('classSelect').value; saveToSupabase('switch_class'); renderAll(); }
@@ -1211,7 +1265,7 @@
       renderOverview();
       renderAttendance();
       renderStudents();
-      ensureTeacherInfoBarVisible();
+      updateClassBarVisibility();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1226,16 +1280,30 @@
       const cls = getCurrentClass();
       const infoBar = document.getElementById('teacherInfoBar');
       if (infoBar) {
-        infoBar.style.display = 'flex'; infoBar.classList.remove('hidden');
         infoBar.innerHTML = cls ? `<span><b>${escapeHtml(cls.name)}</b> (${escapeHtml(getLevelLabel(cls.level))})</span>${cls.venue ? `<span>${escapeHtml(t('venueLabel'))}: ${escapeHtml(cls.venue)}</span>` : ''}<span>${escapeHtml(t('teacherLabel'))}: ${escapeHtml(formatTeachers(cls))}</span><span>${escapeHtml(t('phoneLabel'))}: ${escapeHtml(cls.teacherPhone)}</span><span>${cls.students.length} ${escapeHtml(t('studentUnit'))}</span>` : '';
       }
       document.getElementById('attendanceDate').value = appState.currentDate || todayISO();
+      updateClassBarVisibility();
       updateAutoBackupBadge();
     }
 
-    function calcClassStats(cls, mode, dateStr) {
+    function getMatchingDates(cls, mode, dateVal, monthVal, yearVal) {
+      const allKeys = Object.keys(cls.attendance || {});
+      if (mode === 'allDates') return allKeys;
+      if (mode === 'month') {
+        const prefix = monthVal || todayISO().slice(0, 7);
+        return allKeys.filter(k => k.startsWith(prefix));
+      }
+      if (mode === 'year') {
+        const prefix = String(yearVal || todayISO().slice(0, 4));
+        return allKeys.filter(k => k.startsWith(prefix + '-'));
+      }
+      return [dateVal || todayISO()];
+    }
+
+    function calcClassStats(cls, mode, dateVal, monthVal, yearVal) {
       let present = 0, late = 0, excused = 0, absent = 0;
-      const dates = mode === 'allDates' ? Object.keys(cls.attendance || {}) : [dateStr];
+      const dates = getMatchingDates(cls, mode, dateVal, monthVal, yearVal);
       dates.forEach(d => {
         const dayMap = (cls.attendance && cls.attendance[d]) || {};
         cls.students.forEach(s => {
@@ -1249,14 +1317,16 @@
 
     function renderOverview() {
       const mode = document.getElementById('overviewFilter').value;
-      const d = appState.currentDate || todayISO();
+      const d = document.getElementById('overviewDateInput').value || todayISO();
+      const m = document.getElementById('overviewMonthInput').value || todayISO().slice(0, 7);
+      const y = document.getElementById('overviewYearInput').value || todayISO().slice(0, 4);
       const isKm = currentLang === 'km';
       document.getElementById('overviewThead').innerHTML = isKm
         ? '<tr><th>ល.រ</th><th>កម្រិត</th><th>ថ្នាក់</th><th>ទីតាំង</th><th>គ្រូបង្រៀន</th><th class="text-center">ចំនួនគ្រូ</th><th>លេខទូរស័ព្ទ</th><th class="text-center">សិស្ស/កុមារ</th><th class="text-center">វត្តមាន</th><th class="text-center">យឺត</th><th class="text-center">ច្បាប់</th><th class="text-center">អត់ច្បាប់</th><th class="text-center">%</th><th class="text-right">មើល</th></tr>'
         : '<tr><th>STT</th><th>Cấp</th><th>Tên lớp</th><th>Địa điểm</th><th>Giáo viên</th><th class="text-center">SL GV</th><th>Số điện thoại</th><th class="text-center">HS/Trẻ</th><th class="text-center">Có mặt</th><th class="text-center">Đi muộn</th><th class="text-center">Vắng CP</th><th class="text-center">Vắng KP</th><th class="text-center">Tỷ lệ %</th><th class="text-right">Thao tác</th></tr>';
       let sSt = 0, sP = 0, sL = 0, sE = 0, sA = 0;
       document.getElementById('overviewTableBody').innerHTML = appState.classes.map((cls, i) => {
-        const st = calcClassStats(cls, mode, d);
+        const st = calcClassStats(cls, mode, d, m, y);
         sSt += st.totalStudents; sP += st.present; sL += st.late; sE += st.excused; sA += st.absent;
         return `<tr><td class="text-slate-600">${i + 1}</td><td class="whitespace-nowrap"><span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-[#0f5132] text-[11px] font-semibold">${escapeHtml(getLevelLabel(cls.level))}</span></td><td class="font-semibold whitespace-nowrap">${escapeHtml(cls.name)}</td><td class="whitespace-nowrap">${escapeHtml(cls.venue || '-')}</td><td>${escapeHtml(formatTeachers(cls))}</td><td class="text-center font-semibold">${st.totalTeachers}</td><td class="whitespace-nowrap">${escapeHtml(cls.teacherPhone)}</td><td class="text-center">${st.totalStudents}</td><td class="text-center text-emerald-700 font-semibold">${st.present}</td><td class="text-center text-amber-700 font-semibold">${st.late}</td><td class="text-center text-blue-700 font-semibold">${st.excused}</td><td class="text-center text-rose-700 font-semibold">${st.absent}</td><td class="text-center font-bold text-[#0f5132]">${st.rate}%</td><td class="text-right whitespace-nowrap"><button onclick="appState.currentClassId='${cls.id}';switchTab('attendance');" class="px-2 py-1 rounded bg-emerald-100 hover:bg-emerald-200 text-[#0f5132] text-[11px] font-semibold">${isKm ? 'បើក' : 'Xem lớp'}</button></td></tr>`;
       }).join('');
@@ -1270,18 +1340,63 @@
     }
 
     function renderAttendance() {
-      const cls = getCurrentClass(), d = appState.currentDate || todayISO(), locked = isDateCompleted(cls, d), editable = canEditAttendance(cls, d), isKm = currentLang === 'km';
+      const cls = getCurrentClass();
+      const viewMode = document.getElementById('attendanceViewMode').value || 'day';
+      const d = appState.currentDate || todayISO();
+      const m = document.getElementById('attendanceMonthInput').value || todayISO().slice(0, 7);
+      const y = document.getElementById('attendanceYearInput').value || todayISO().slice(0, 4);
+      const isKm = currentLang === 'km';
       const badge = document.getElementById('lockStatusBadge');
+      const completeWrap = document.getElementById('btnCompleteAttendance');
+      const markAllBtn = document.getElementById('btnMarkAllPresent');
+
+      if (!cls || !cls.students.length) {
+        badge.textContent = '';
+        completeWrap.classList.add('hidden');
+        markAllBtn.classList.add('hidden');
+        document.getElementById('attendanceCards').innerHTML = '';
+        document.getElementById('attendanceTableBody').innerHTML = '';
+        return;
+      }
+
+      // CHẾ ĐỘ XEM THEO THÁNG / THEO NĂM (TỔNG HỢP CHUYÊN CẦN TỪNG HỌC SINH)
+      if (viewMode === 'month' || viewMode === 'year') {
+        badge.textContent = viewMode === 'month' ? `${isKm ? 'សរុបខែ' : 'Tổng hợp tháng'} ${m}` : `${isKm ? 'សរុបឆ្នាំ' : 'Tổng hợp năm'} ${y}`;
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-900 border border-sky-300';
+        completeWrap.classList.add('hidden');
+        markAllBtn.classList.add('hidden');
+        document.getElementById('attendanceThead').innerHTML = isKm
+          ? '<tr><th>ល.រ</th><th>លេខសិស្ស/កុមារ</th><th>ឈ្មោះ</th><th>ភេទ</th><th class="text-center">វត្តមាន</th><th class="text-center">យឺត</th><th class="text-center">ច្បាប់</th><th class="text-center">អត់ច្បាប់</th><th class="text-center">%</th><th class="text-right">លម្អិត</th></tr>'
+          : '<tr><th>STT</th><th>Mã HS/Trẻ</th><th>Họ và tên</th><th>Giới tính</th><th class="text-center">Có mặt</th><th class="text-center">Đi muộn</th><th class="text-center">Vắng CP</th><th class="text-center">Vắng KP</th><th class="text-center">Tỷ lệ %</th><th class="text-right">Chi tiết</th></tr>';
+        const dates = getMatchingDates(cls, viewMode, d, m, y);
+        let totP = 0, totL = 0, totE = 0, totA = 0;
+        document.getElementById('attendanceTableBody').innerHTML = cls.students.map((s, idx) => {
+          let p = 0, l = 0, e = 0, a = 0;
+          dates.forEach(dt => {
+            const st = cls.attendance?.[dt]?.[s.id]?.status;
+            if (st === 'present') p++; else if (st === 'late') l++; else if (st === 'excused') e++; else if (st === 'absent') a++;
+          });
+          totP += p; totL += l; totE += e; totA += a;
+          const rec = p + l + e + a;
+          const rate = rec ? Math.round(((p + l) / rec) * 100) : 0;
+          return `<tr><td class="text-slate-600">${idx + 1}</td><td class="font-mono text-[11px] whitespace-nowrap">${escapeHtml(s.code)}</td><td class="font-medium whitespace-nowrap">${escapeHtml(s.name)}</td><td class="whitespace-nowrap">${escapeHtml(s.gender)}</td><td class="text-center text-emerald-700 font-semibold">${p}</td><td class="text-center text-amber-700 font-semibold">${l}</td><td class="text-center text-blue-700 font-semibold">${e}</td><td class="text-center text-rose-700 font-semibold">${a}</td><td class="text-center font-bold text-[#0f5132]">${rate}%</td><td class="text-right whitespace-nowrap"><button onclick="openDetailModal('${s.id}')" class="text-[11px] text-[#0f5132] font-semibold hover:underline">${isKm ? 'លម្អិត' : 'Chi tiết'}</button></td></tr>`;
+        }).join('');
+        const cards = [[t('present'), totP], [t('late'), totL], [t('excused'), totE], [t('absent'), totA], [isKm ? 'សិស្ស/កុមារ' : 'học sinh/ trẻ', cls.students.length]];
+        document.getElementById('attendanceCards').innerHTML = cards.map(([lbl, val]) => `<div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm"><div class="text-[11px] sm:text-xs text-slate-500">${lbl}</div><div class="text-xl sm:text-2xl font-bold text-[#0f5132] mt-1">${val}</div></div>`).join('');
+        return;
+      }
+
+      // CHẾ ĐỘ ĐIỂM DANH THEO NGÀY (MẶC ĐỊNH)
+      const locked = isDateCompleted(cls, d), editable = canEditAttendance(cls, d);
       badge.textContent = locked ? t('lockedBadge') : t('openBadge');
       badge.className = locked ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300' : 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300';
-      const btnComplete = document.getElementById('txtCompleteAttendance'), completeWrap = document.getElementById('btnCompleteAttendance');
+      const btnComplete = document.getElementById('txtCompleteAttendance');
       const canComplete = currentUser && cls && (isAdmin() || currentUser.assignedClassId === cls.id);
       if (!canComplete) completeWrap.classList.add('hidden');
       else if (locked) { completeWrap.classList.toggle('hidden', !isAdmin()); btnComplete.textContent = t('reopenAtt'); }
       else { completeWrap.classList.remove('hidden'); btnComplete.textContent = t('completeAtt'); }
-      document.getElementById('btnMarkAllPresent').classList.toggle('hidden', !editable);
+      markAllBtn.classList.toggle('hidden', !editable);
       document.getElementById('attendanceThead').innerHTML = isKm ? '<tr><th>ល.រ</th><th>លេខសិស្ស/កុមារ</th><th>ឈ្មោះ</th><th>ភេទ</th><th>ស្ថានភាព</th><th>កំណត់សម្គាល់</th><th class="text-right">លម្អិត</th></tr>' : '<tr><th>STT</th><th>Mã HS/Trẻ</th><th>Họ và tên</th><th>Giới tính</th><th>Trạng thái</th><th>Ghi chú</th><th class="text-right">Chi tiết</th></tr>';
-      if (!cls || !cls.students.length) { document.getElementById('attendanceCards').innerHTML = ''; document.getElementById('attendanceTableBody').innerHTML = ''; return; }
       const dayMap = (cls.attendance && cls.attendance[d]) || {};
       let p = 0, l = 0, e = 0, a = 0;
       document.getElementById('attendanceTableBody').innerHTML = cls.students.map((s, idx) => {
@@ -1454,10 +1569,15 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = filename; a.click();
     }
     function exportOverviewCSV() {
-      const mode = document.getElementById('overviewFilter').value, d = appState.currentDate || todayISO(), sys = calcSystemStats(appState.classes);
+      const mode = document.getElementById('overviewFilter').value;
+      const d = document.getElementById('overviewDateInput').value || todayISO();
+      const m = document.getElementById('overviewMonthInput').value || todayISO().slice(0, 7);
+      const y = document.getElementById('overviewYearInput').value || todayISO().slice(0, 4);
+      const sys = calcSystemStats(appState.classes);
       const rows = [['Tổng lớp', sys.totalClasses, 'Lớp Mẫu giáo', sys.kgClasses, 'Lớp Tiểu học', sys.priClasses, 'Tổng GV (không trùng)', sys.totalTeachers, 'GV Mẫu giáo', sys.kgTeachers, 'GV Tiểu học', sys.priTeachers], [], ['STT', 'Cấp', 'Tên lớp', 'Địa điểm', 'Giáo viên', 'Số lượng GV', 'Số điện thoại', 'học sinh/ trẻ', 'Có mặt', 'Đi muộn', 'Vắng CP', 'Vắng KP', 'Tỷ lệ %']];
-      appState.classes.forEach((cls, i) => { const st = calcClassStats(cls, mode, d); rows.push([i + 1, getLevelLabel(cls.level), cls.name, cls.venue || '', formatTeachers(cls), st.totalTeachers, cls.teacherPhone, st.totalStudents, st.present, st.late, st.excused, st.absent, st.rate + '%']); });
-      downloadCSV(`Thong_Ke_Khu_Lien_Hop_Nong_Nghiep_Snuol_${d}.csv`, rows);
+      appState.classes.forEach((cls, i) => { const st = calcClassStats(cls, mode, d, m, y); rows.push([i + 1, getLevelLabel(cls.level), cls.name, cls.venue || '', formatTeachers(cls), st.totalTeachers, cls.teacherPhone, st.totalStudents, st.present, st.late, st.excused, st.absent, st.rate + '%']); });
+      const tag = mode === 'month' ? m : (mode === 'year' ? y : (mode === 'allDates' ? 'tat_ca' : d));
+      downloadCSV(`Thong_Ke_Khu_Lien_Hop_Nong_Nghiep_Snuol_${tag}.csv`, rows);
     }
     function exportStudentsCSV() {
       const cls = getCurrentClass(); if (!cls) return;
@@ -1519,6 +1639,14 @@
     }
 
     (async function init() {
+      const now = todayISO();
+      appState.currentDate = now;
+      document.getElementById('overviewDateInput').value = now;
+      document.getElementById('overviewMonthInput').value = now.slice(0, 7);
+      document.getElementById('overviewYearInput').value = now.slice(0, 4);
+      document.getElementById('attendanceDate').value = now;
+      document.getElementById('attendanceMonthInput').value = now.slice(0, 7);
+      document.getElementById('attendanceYearInput').value = now.slice(0, 4);
       applyI18n();
       backupDirHandle = await loadDirHandleIDB();
       if (backupDirHandle) {
@@ -1529,6 +1657,8 @@
         } catch (e) { updateAutoBackupBadge('off'); }
       }
       await syncFromCloud(false);
+      // Luôn đảm bảo ngày mặc định nhảy về ngày hiện tại sau khi sync dữ liệu cũ
+      appState.currentDate = todayISO();
       setInterval(() => { if (currentUser) runFolderBackup('interval_30m', false); }, 30 * 60 * 1000);
       if (window.lucide) lucide.createIcons();
     })();
