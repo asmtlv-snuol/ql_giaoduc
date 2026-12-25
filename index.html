@@ -145,18 +145,11 @@
 <body class="min-h-screen">
 
 <!-- MÀN HÌNH ĐĂNG NHẬP -->
-  <div id="loginScreen" class="fixed inset-0 w-screen h-screen flex items-center justify-center p-4 overflow-hidden m-0">
-    <img
-      src="./13.jpg"
-      alt=""
-      aria-hidden="true"
-      class="pointer-events-none select-none fixed inset-0 w-screen h-screen max-w-none object-cover object-center z-0"
-      style="margin:0; padding:0; width:100vw; height:100vh; top:0; left:0;"
-    />
-    <div
-      class="pointer-events-none fixed inset-0 w-screen h-screen z-0 thaco-login-bg"
-      style="margin:0; padding:0; width:100vw; height:100vh; top:0; left:0;"
-    ></div>
+  <div
+    id="loginScreen"
+    class="relative min-h-screen w-full flex items-center justify-center p-4 overflow-hidden"
+    style="background: linear-gradient(135deg, rgba(0, 56, 31, 0.72) 0%, rgba(0, 77, 42, 0.58) 52%, rgba(0, 105, 56, 0.52) 100%), url('./13.jpg') center / cover no-repeat fixed;"
+  >
 
     <div class="relative z-10 bg-white/95 backdrop-blur-sm rounded-3xl max-w-[540px] w-full shadow-2xl overflow-hidden border border-white/25">
       <div class="relative px-6 pt-8 pb-6 bg-[#006938] text-white text-center">
